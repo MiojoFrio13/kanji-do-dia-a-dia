@@ -213,6 +213,25 @@ const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const day=(o=0)=>{const d=new Date();d.setDate(d.getDate()+o);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const $=id=>document.getElementById(id);
 
+// ---- aba Escrever: lógica pura
+const KANA={あ:'a',い:'i',う:'u',え:'e',お:'o',か:'ka',き:'ki',く:'ku',け:'ke',こ:'ko',さ:'sa',し:'shi',す:'su',せ:'se',そ:'so',た:'ta',ち:'chi',つ:'tsu',て:'te',と:'to',な:'na',に:'ni',ぬ:'nu',ね:'ne',の:'no',は:'ha',ひ:'hi',ふ:'fu',へ:'he',ほ:'ho',ま:'ma',み:'mi',む:'mu',め:'me',も:'mo',や:'ya',ゆ:'yu',よ:'yo',ら:'ra',り:'ri',る:'ru',れ:'re',ろ:'ro',わ:'wa',を:'o',ん:'n',が:'ga',ぎ:'gi',ぐ:'gu',げ:'ge',ご:'go',ざ:'za',じ:'ji',ず:'zu',ぜ:'ze',ぞ:'zo',だ:'da',ぢ:'ji',づ:'zu',で:'de',ど:'do',ば:'ba',び:'bi',ぶ:'bu',べ:'be',ぼ:'bo',ぱ:'pa',ぴ:'pi',ぷ:'pu',ぺ:'pe',ぽ:'po'};
+const KSMALL={ゃ:'a',ゅ:'u',ょ:'o'};
+function romaji(kana){let o='',dbl=false;
+  for(let i=0;i<kana.length;i++){const c=kana[i];
+    if(c==='っ'){dbl=true;continue}
+    if(c==='ー'){o+=o.slice(-1);continue}
+    let r=KANA[c]||c;
+    if(KSMALL[kana[i+1]]){const y=KSMALL[kana[i+1]];r=/(shi|chi|ji)$/.test(r)?r.slice(0,-1)+y:r.slice(0,-1)+'y'+y;i++}
+    if(dbl){r=r[0]+r;dbl=false}
+    o+=r}
+  return o}
+function desafio(c,tipo){
+  if(tipo===0)return{titulo:c.pt,sub:'Escreva o kanji'};
+  return{titulo:c.ex[0].replace(c.k,'□')+' ('+romaji(c.ex[1])+')',sub:'Escreva o kanji que falta (□) · '+c.ex[2]}}
+function checaTracos(feitos,certo){
+  const ok=feitos===certo;
+  return{ok,msg:ok?`Você fez ${feitos} traços ✓ (certo: ${certo})`:`Você fez ${feitos} traços; o certo são ${certo}`}}
+
 // ---- mascote Tori (original): passarinho com bandana de estudo
 function bird(mood,size){
   const m=mood||'oi';
