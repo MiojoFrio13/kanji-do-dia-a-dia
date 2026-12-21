@@ -26,7 +26,7 @@ Para rodar localmente, sirva a pasta com qualquer servidor estático (por exempl
 - `apk/`: projeto para empacotar como APK Android (Capacitor), com notificações. Veja `apk/LEIA-ME.md`.
 
 ## De onde vêm os dados
-Kanjis, traços e significados em inglês vêm do KANJIDIC2 e as palavras de exemplo do JMdict, ambos do Electronic Dictionary Research and Development Group (licença CC BY-SA 4.0). As leituras são as da tabela oficial de kanji jōyō, na versão do Kanjium (© Uros Ozvatic, CC BY-SA 4.0): https://github.com/mifunetoshiro/kanjium. O português e a divisão por temas nasceram de um modelo local e passaram por uma revisão geral em dezembro de 2026, feita com IA e conferida com os dicionários. Ainda pode haver erro: use o botão "Reportar erro".
+Kanjis, traços e significados em inglês vêm do KANJIDIC2 e as palavras de exemplo do JMdict, ambos do Electronic Dictionary Research and Development Group (licença CC BY-SA 4.0). As leituras são as da tabela oficial de kanji jōyō, na versão do Kanjium (mifunetoshiro, CC BY-SA 4.0): https://github.com/mifunetoshiro/kanjium. O português e a divisão por temas nasceram de um modelo local e passaram por uma revisão geral em dezembro de 2026, feita com IA e conferida com os dicionários. Ainda pode haver erro: use o botão "Reportar erro".
 
 Os traços e a ordem dos traços vêm do KanjiVG (© Ulrich Apel, CC BY-SA 3.0): https://kanjivg.tagaini.net
 
