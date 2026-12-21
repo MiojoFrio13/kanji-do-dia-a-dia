@@ -505,7 +505,7 @@ function renderHome(m){
   <div class="top3"><button class="pri" onclick="openDeck(null)">Misto do dia</button><button onclick="setMode('err')">Erros (${errs().length})</button><button onclick="setMode('all')">Tudo</button></div>
   <div class="top3 wrow2"><button onclick="openWrite(null)">✍ Escrever (misto do dia)</button></div>
   <div class="grid">${cards}</div>
-  <div class="foot"><button class="link" onclick="openBackup()">Backup</button><button class="link" onclick="openRestore()">Restaurar</button><button class="link" onclick="resetAll(this)">Zerar progresso</button><div class="cr">Traços: KanjiVG (© Ulrich Apel, CC BY-SA 3.0)</div></div>`;
+  <div class="foot"><button class="link" onclick="openBackup()">Backup</button><button class="link" onclick="openRestore()">Restaurar</button><button class="link" onclick="resetAll(this)">Zerar progresso</button><div class="cr">Traços: KanjiVG (© Ulrich Apel, CC BY-SA 3.0) · Leituras: Kanjium (CC BY-SA 4.0)</div></div>`;
 }
 function renderTheme(m){
   const today=day();const L=DATA.filter(c=>c.th===DECK);const np=Math.ceil(L.length/PSIZE);
