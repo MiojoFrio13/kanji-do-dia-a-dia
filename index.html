@@ -199,6 +199,23 @@ body{padding-bottom:env(safe-area-inset-bottom)}
 @media (max-height:640px){.stage{max-height:46vh}.btns{margin-top:12px}.hint{margin-top:10px}}
 @media (max-height:640px){.mean{font-size:clamp(22px,7vw,28px);margin:0 0 8px}.row{font-size:15px;margin:2px 0}.sep{margin:8px 0}.ex{font-size:clamp(28px,9vw,38px)}.exr{font-size:16px}.ext{font-size:15px}.face{padding:20px 14px}.kanji{font-size:min(44vw,150px)}}
 @media (max-width:350px){.bar{gap:6px;padding:8px 12px}.chip{padding:4px 7px;font-size:13px;white-space:nowrap}.pos b{font-size:19px}.pos{font-size:14px}.ticks{display:none}}
+
+/* aba Escrever */
+main.writing{padding:10px 6px;justify-content:safe center}
+.wr{width:100%;max-width:720px;background:#fff;color:#23284a;border-radius:22px;padding:10px;box-shadow:0 6px 24px #0006}
+.wprompt{text-align:center;margin:4px 0 8px}.wbig{font-size:26px;font-weight:700}.wsub{font-size:13px;color:#6b72a8;margin-top:2px}
+.wrow{display:flex;gap:8px}
+.wbox{position:relative;flex:1;min-width:0;aspect-ratio:1;border:2px solid #c9d0f5;border-radius:14px;background:#fff;overflow:hidden}
+.wbox canvas,.wbox svg{position:absolute;inset:0;width:100%;height:100%}
+#wcv{touch-action:none;overscroll-behavior:none}
+.wlbl{position:absolute;left:6px;top:4px;font-size:10px;color:#9aa1cf;z-index:2}
+.wq,.wstatic{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#c9d0f5;font-size:min(30vw,150px);font-weight:700}
+.wstatic{color:#23284a}
+.wr [hidden]{display:none}
+.winfo{margin:8px 2px 0;font-size:13px;color:#6b72a8}
+.wmsg{min-height:20px;text-align:center;font-size:13.5px;margin-top:6px;font-weight:650}
+.wr .btns{width:100%;margin-top:8px;gap:8px}
+.wr .btn{min-height:48px;padding:10px 6px;font-size:15px}
 </style></head><body>
 <header><div class="crumb" id="crumb"></div><h1 id="h1">Kanji do Dia a Dia</h1><button class="navback" id="back" onclick="goBack()">‹ Voltar</button><button class="navback bkb" id="bkb" onclick="openBackup()">💾 Backup</button></header>
 <div class="bar" id="bar"><div class="pos"><b id="n">0</b> <span>/ <span id="t">0</span> cards</span></div><div class="ticks" id="ticks"></div>
@@ -420,13 +437,14 @@ function prep(){const n={};DATA.forEach(c=>{n[c.th]=(n[c.th]||0);c.part=Math.flo
 let PART=null;
 let MODE='home',DECK=null;
 const inDeck=c=>!DECK||(c.th===DECK&&(PART===null||c.part===PART));
-function home(){MODE='home';DECK=null;PART=null;start()}
-function openTheme(t){MODE='theme';DECK=t;PART=null;render()}
-function openDeck(t,p){DECK=t;PART=p===undefined?null:p;MODE='dia';start()}
+let WRITE=false,W=null;
+function home(){WRITE=false;MODE='home';DECK=null;PART=null;start()}
+function openTheme(t){WRITE=false;MODE='theme';DECK=t;PART=null;render()}
+function openDeck(t,p,w){WRITE=!!w;W=null;DECK=t;PART=p===undefined?null:p;MODE='dia';start()}
 function goBack(){if((MODE==='dia'||MODE==='all')&&DECK)openTheme(DECK);else home()}
 let queue,total,done,okc,noc,missed,flipped,cur;
 const errs=()=>DATA.filter(c=>S[c.k]&&S[c.k].err>0).sort((a,b)=>S[b.k].err-S[a.k].err);
-function setMode(m){MODE=m;if(m==='err')DECK=null;start()}
+function setMode(m){WRITE=false;MODE=m;if(m==='err')DECK=null;start()}
 function start(){
   const today=day();
   if(MODE==='home'||MODE==='theme'){render();return}
@@ -444,7 +462,7 @@ function counters(){const h=MODE==='home'||MODE==='theme';document.querySelector
   $('back').style.display=MODE==='home'?'none':'';$('bar').style.display=h?'none':'';
   $('h1').textContent=MODE==='home'?'Kanji do Dia a Dia':MODE==='theme'?TH[DECK][0]:nm;$('crumb').textContent=MODE==='home'?'Kanji › Jōyō › 2.136 kanjis':'Kanji › Jōyō › '+(MODE==='all'&&DECK?dn+' › revisão completa':MODE==='theme'?dn:nm);$('n').textContent=Math.min(done+1,total);$('t').textContent=total;$('ok').textContent=okc;$('no').textContent=noc;ticks()}
 function render(){
-  const m=$('main');counters();updFl();$('bkb').style.display=(MODE==='home')?'':'none';flipped=false;m.classList.toggle('home',MODE==='home'||MODE==='theme');
+  const m=$('main');counters();updFl();$('bkb').style.display=(MODE==='home')?'':'none';flipped=false;m.classList.toggle('home',MODE==='home'||MODE==='theme');m.classList.toggle('writing',WRITE);
   if(MODE==='home')return renderHome(m);
   if(MODE==='theme')return renderTheme(m);
   if(!queue.length&&MODE==='all'){
@@ -461,7 +479,7 @@ function render(){
     ${left?'<button class="btn show" onclick="start()">Estudar mais 20</button>':'<button class="btn show" onclick="start()">Revisar agora</button>'}
     ${endBtns()}
     <button class="link" onclick="goBack()">‹ Voltar aos baralhos</button></div>`;return}
-  cur=queue[0];const i=DATA.indexOf(cur)+1;
+  cur=queue[0];if(WRITE)return renderWrite(m);const i=DATA.indexOf(cur)+1;
   const rd=(a)=>a.length?a.join('、'):'—';
   m.innerHTML=`<div class="stage"><div class="drag" id="drag"><div class="flip" id="flip">
    <div class="face"><span class="idx">${i}</span><div class="lab">KANJI</div><div class="kanji">${cur.k}</div><span class="idx2">${i}</span></div>
@@ -540,5 +558,64 @@ function bindDrag(){
 addEventListener('keydown',e=>{if(!cur||!queue.length)return;
   if(e.key===' '||e.key==='Enter'){e.preventDefault();flip()}
   else if(flipped&&e.key==='ArrowRight')answer(true);else if(flipped&&e.key==='ArrowLeft')answer(false)});
+
+// ---- aba Escrever: tela de escrita (toque/caneta), resposta animada, refazer
+let STROKES=null,STRP=null;
+function loadStrokes(){
+  if(STROKES)return Promise.resolve(STROKES);
+  if(!STRP)STRP=fetch('strokes.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>(STROKES=j)).catch(()=>{STRP=null;return null});
+  return STRP}
+function openWrite(t){openDeck(t,undefined,true);loadStrokes()}
+function wCtx(){return $('wcv').getContext('2d')}
+function wFit(){const cv=$('wcv');if(!cv)return;const b=cv.getBoundingClientRect(),r=window.devicePixelRatio||1;cv.width=Math.round(b.width*r);cv.height=Math.round(b.height*r);wDraw()}
+function wDraw(){const cv=$('wcv');if(!cv||!W)return;const x=cv.getContext('2d'),w=cv.width,h=cv.height;x.clearRect(0,0,w,h);
+  x.strokeStyle='#e3e6fa';x.lineWidth=Math.max(1,w/200);x.setLineDash([w/40,w/40]);x.beginPath();x.moveTo(w/2,0);x.lineTo(w/2,h);x.moveTo(0,h/2);x.lineTo(w,h/2);x.stroke();x.setLineDash([]);
+  x.strokeStyle='#23284a';x.lineCap='round';x.lineJoin='round';x.lineWidth=w/20;
+  (W.live?W.tr.concat([W.live]):W.tr).forEach(s=>{if(!s.length)return;x.beginPath();x.moveTo(s[0][0]*w,s[0][1]*h);if(s.length===1)x.lineTo(s[0][0]*w+.1,s[0][1]*h);
+    for(let i=1;i<s.length;i++){const a=s[i-1],m=[(a[0]+s[i][0])/2,(a[1]+s[i][1])/2];x.quadraticCurveTo(a[0]*w,a[1]*h,m[0]*w,m[1]*h)}const z=s[s.length-1];x.lineTo(z[0]*w,z[1]*h);x.stroke()})}
+function wCount(){const e=$('wcnt');if(e)e.textContent='Traços: '+W.tr.length}
+function wPt(e){const b=$('wcv').getBoundingClientRect();return[(e.clientX-b.left)/b.width,(e.clientY-b.top)/b.height]}
+function wBind(){const cv=$('wcv');
+  cv.addEventListener('pointerdown',e=>{if(W.mostrou||!e.isPrimary||W.pid!==null)return;W.pid=e.pointerId;try{cv.setPointerCapture(e.pointerId)}catch(_){}W.live=[wPt(e)];wDraw()});
+  cv.addEventListener('pointermove',e=>{if(e.pointerId!==W.pid||!W.live)return;W.live.push(wPt(e));wDraw()});
+  const fim=e=>{if(e.pointerId!==W.pid)return;W.pid=null;if(W.live){W.tr.push(W.live);W.live=null}wDraw();wCount()};
+  cv.addEventListener('pointerup',fim);cv.addEventListener('pointercancel',fim)}
+function wBotoes(){const b=$('wbtns');
+  if(!W.mostrou)b.innerHTML=`<div class="btns"><button class="btn" onclick="wDesfaz()">Desfazer</button><button class="btn" onclick="wLimpa()">Limpar</button><button class="btn show" onclick="wRevela()">Ver resposta</button></div>`;
+  else b.innerHTML=`<div class="btns"><button class="btn" onclick="wAnima()">▶ Rever traços</button><button class="btn" onclick="wRefaz()">Refazer</button></div>`+
+    (W.tent===1?`<div class="btns"><button class="btn no" onclick="wNota(false)">Errei</button><button class="btn ok" onclick="wNota(true)">Acertei</button></div>`
+      :`<div class="btns"><button class="btn show" onclick="proximoSemNota()">Próximo</button></div>`)}
+function renderWrite(m){
+  if(!W||W.k!==cur.k)W={k:cur.k,tent:1,tr:[],live:null,pid:null,mostrou:false,timer:0};
+  clearTimeout(W.timer);const d=desafio(cur,DATA.indexOf(cur)%2);
+  m.innerHTML=`<div class="wr"><div class="wprompt"><div class="wbig">${d.titulo}</div><div class="wsub">${d.sub}${W.tent>1?' · tentativa '+W.tent:''}</div></div>
+   <div class="wrow"><div class="wbox" id="wdraw"><span class="wlbl">escreva aqui</span><canvas id="wcv"></canvas></div>
+   <div class="wbox" id="wabox"><span class="wlbl">resposta</span><div class="wq" id="wq">?</div><svg id="wans" viewBox="0 0 109 109"></svg><div class="wstatic jp" id="wtxt" hidden></div></div></div>
+   <div class="winfo" id="wcnt"></div><div class="wmsg" id="wmsg"></div><div id="wbtns"></div></div>`;
+  wBotoes();wBind();wFit();wCount();
+  if(W.mostrou)wRevela()}
+function wDesfaz(){W.tr.pop();wDraw();wCount()}
+function wLimpa(){W.tr=[];wDraw();wCount()}
+async function wRevela(){
+  W.mostrou=true;wBotoes();const st=await loadStrokes();if(!W||!$('wmsg'))return;
+  const paths=st&&st[cur.k];const r=checaTracos(W.tr.length,paths?paths.length:cur.tr);
+  const msg=$('wmsg');msg.textContent=r.msg+(st?(paths?'':' · Sem animação para este kanji'):' · Não consegui carregar os traços');msg.style.color=r.ok?'#1f9d55':'#d6453d';
+  $('wq').hidden=true;
+  if(paths)wAnima();else{const t=$('wtxt');t.textContent=cur.k;t.hidden=false}}
+function wAnima(){
+  const st=STROKES,paths=st&&st[cur.k];if(!paths)return;const svg=$('wans');clearTimeout(W.timer);
+  svg.innerHTML='<line x1="54.5" y1="0" x2="54.5" y2="109" stroke="#e3e6fa" stroke-dasharray="3 3"/><line x1="0" y1="54.5" x2="109" y2="54.5" stroke="#e3e6fa" stroke-dasharray="3 3"/>';
+  const ns='http://www.w3.org/2000/svg',cols=['#4b5bdc','#d9534f','#2fa56a','#e49b0f','#8e44ad','#16a2b8','#c0392b','#5d6d7e'];let i=0;
+  (function next(){const s=$('wans');if(!s||i>=paths.length)return;const p=document.createElementNS(ns,'path');
+    p.setAttribute('d',paths[i]);p.setAttribute('fill','none');p.setAttribute('stroke',cols[i%8]);p.setAttribute('stroke-width','5');p.setAttribute('stroke-linecap','round');p.setAttribute('stroke-linejoin','round');s.appendChild(p);
+    const L=p.getTotalLength();p.style.strokeDasharray=L;p.style.strokeDashoffset=L;p.getBoundingClientRect();p.style.transition='stroke-dashoffset .5s linear';p.style.strokeDashoffset=0;i++;W.timer=setTimeout(next,600)})()}
+function registraPrimeiroErro(c){
+  if(MODE==='dia'){const st=S[c.k]||{box:0};delete st.dom;missed.add(c.k);st.err=(st.err||0)+1;st.box=0;st.due=day(1);S[c.k]=st;save()}
+  else if(MODE==='err'){const st=S[c.k]||{box:0};st.err=(st.err||0)+1;S[c.k]=st;save()}
+  noc++;const h=bump(false);feedback(false,h);if(h==='streak')scheduleNotifs()}
+function wRefaz(){if(W.tent===1)registraPrimeiroErro(cur);W.tent++;W.tr=[];W.live=null;W.pid=null;W.mostrou=false;render()}
+function wNota(ok){clearTimeout(W.timer);W=null;commit(ok)}
+function proximoSemNota(){clearTimeout(W.timer);W=null;queue.shift();done++;render()}
+addEventListener('resize',()=>{if(WRITE&&$('wcv'))wFit()});
 fetch('kanji.json').then(x=>x.json()).then(d=>{DATA=d;prep();start();scheduleNotifs()}).catch(e=>{$('main').textContent='Não consegui carregar os kanjis.'});
 </script></body></html>

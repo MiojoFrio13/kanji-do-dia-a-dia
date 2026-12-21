@@ -63,3 +63,160 @@ def test_checa_tracos(page):
     assert page.evaluate("checaTracos(4,4).ok") is True
     r = page.evaluate("checaTracos(5,4)")
     assert r["ok"] is False and "5" in r["msg"] and "4" in r["msg"]
+
+
+# ---------- aba Escrever: tela de escrita (toque, como no APK) ----------
+TRACO = [(0.3, 0.2), (0.5, 0.5), (0.7, 0.8)]
+
+
+def traco(page, pts=TRACO):
+    page.evaluate("""(pts)=>{const c=document.getElementById('wcv'),b=c.getBoundingClientRect();
+      const ev=(t,p)=>c.dispatchEvent(new PointerEvent(t,{pointerId:1,pointerType:'touch',isPrimary:true,bubbles:true,cancelable:true,clientX:b.left+p[0]*b.width,clientY:b.top+p[1]*b.height}));
+      ev('pointerdown',pts[0]);pts.slice(1).forEach(p=>ev('pointermove',p));ev('pointerup',pts[pts.length-1])}""", pts)
+
+
+def botao(page, nome):
+    return page.get_by_role("button", name=nome)
+
+
+def abre_escrita(page, tema="tempo"):
+    page.evaluate("openWrite(%r)" % tema)
+    page.wait_for_selector("#wcv")
+
+
+def revela(page):
+    botao(page, "Ver resposta").click()
+    page.wait_for_function("document.querySelector('#wmsg').textContent.length>0")
+
+
+def test_fluxo_acerto(page):
+    abre_escrita(page)
+    assert page.evaluate("cur.k") == "日"
+    assert page.inner_text(".wbig") == "dia; sol" or "□" in page.inner_text(".wbig")
+    for _ in range(4):
+        traco(page)
+    assert page.inner_text("#wcnt") == "Traços: 4"
+    revela(page)
+    page.wait_for_function("document.querySelectorAll('#wans path').length===4", timeout=8000)
+    assert "✓" in page.inner_text("#wmsg")
+    botao(page, "Acertei").click()
+    assert page.evaluate("S['日'].box") == 1
+
+
+def test_refazer_conta_primeiro_erro(page):
+    abre_escrita(page)
+    k = page.evaluate("cur.k")
+    traco(page)
+    revela(page)
+    botao(page, "Refazer").click()
+    assert page.evaluate("S[%r].err" % k) == 1
+    assert page.evaluate("S[%r].due" % k) == page.evaluate("day(1)")
+    assert page.evaluate("cur.k") == k
+    assert "tentativa 2" in page.inner_text(".wsub")
+    assert page.inner_text("#wcnt") == "Traços: 0"
+    traco(page)
+    revela(page)
+    assert botao(page, "Errei").count() == 0 and botao(page, "Acertei").count() == 0
+    botao(page, "Próximo").click()
+    assert page.evaluate("S[%r].err" % k) == 1
+    assert page.evaluate("cur.k") != k
+
+
+def test_desfazer_e_limpar(page):
+    abre_escrita(page)
+    for _ in range(3):
+        traco(page)
+    botao(page, "Desfazer").click()
+    assert page.inner_text("#wcnt") == "Traços: 2"
+    botao(page, "Limpar").click()
+    assert page.inner_text("#wcnt") == "Traços: 0"
+
+
+def test_pointer_extra_ignorado(page):
+    abre_escrita(page)
+    page.evaluate("""()=>{const c=document.getElementById('wcv'),b=c.getBoundingClientRect();
+      const ev=(t,id,pr,x,y)=>c.dispatchEvent(new PointerEvent(t,{pointerId:id,pointerType:'touch',isPrimary:pr,bubbles:true,cancelable:true,clientX:b.left+x*b.width,clientY:b.top+y*b.height}));
+      ev('pointerdown',1,true,.2,.2);ev('pointerdown',2,false,.8,.8);ev('pointermove',2,false,.7,.7);ev('pointerup',2,false,.7,.7);
+      ev('pointermove',1,true,.4,.4);ev('pointerup',1,true,.5,.5)}""")
+    assert page.inner_text("#wcnt") == "Traços: 1"
+
+
+def test_sem_strokes_carregando(browser, base_url):
+    pg = abre(browser, base_url)
+    pg.route("**/strokes.json", lambda r: r.abort())
+    abre_escrita(pg)
+    traco(pg)
+    traco(pg)
+    revela(pg)
+    assert "Não consegui carregar os traços" in pg.inner_text("#wmsg")
+    botao(pg, "Acertei").click()
+    assert pg.evaluate("S['日'].box") == 1
+    assert pg.errors == []
+    pg.context.close()
+
+
+def test_kanji_sem_traco_no_mapa(page):
+    abre_escrita(page)
+    page.evaluate("loadStrokes().then(()=>{delete STROKES[cur.k]})")
+    page.wait_for_function("STROKES && !STROKES[cur.k]")
+    traco(page)
+    revela(page)
+    assert "Sem animação" in page.inner_text("#wmsg")
+    assert page.inner_text("#wtxt") == page.evaluate("cur.k")
+    botao(page, "Errei").click()
+
+
+def test_alvos_de_toque_e_sem_scroll(browser, base_url):
+    pg = abre(browser, base_url, 360, 740)
+    abre_escrita(pg)
+    traco(pg)
+    revela(pg)
+    for b in pg.query_selector_all(".wr button"):
+        if b.is_visible():
+            assert b.bounding_box()["height"] >= 44, b.inner_text()
+    assert pg.locator("#wdraw").bounding_box()["width"] >= 150
+    assert pg.locator("#wabox").bounding_box()["width"] >= 150
+    assert pg.evaluate("getComputedStyle(document.getElementById('wcv')).touchAction") == "none"
+    pg.context.close()
+
+
+def test_tablet_paisagem(browser, base_url):
+    pg = abre(browser, base_url, 1280, 800)
+    abre_escrita(pg)
+    traco(pg)
+    revela(pg)
+    assert pg.evaluate("(m=>m.scrollHeight<=m.clientHeight+1)(document.getElementById('main'))")
+    pg.context.close()
+
+
+def test_resize_mantem_traco(page):
+    abre_escrita(page)
+    traco(page)
+    page.set_viewport_size({"width": 780, "height": 390})
+    page.wait_for_timeout(300)
+    assert page.evaluate("W.tr.length") == 1
+    assert page.evaluate("(c=>Math.abs(c.width-c.getBoundingClientRect().width*devicePixelRatio)<2)(document.getElementById('wcv'))")
+
+
+def test_voltar_desliga_write(page):
+    abre_escrita(page)
+    page.evaluate("home()")
+    assert page.evaluate("WRITE") is False
+    page.evaluate("openDeck(null)")
+    page.wait_for_selector("#drag")
+
+
+def test_traco_chega_ate_o_fim(page):
+    abre_escrita(page)
+    traco(page, [(0.3, 0.2), (0.3, 0.8)])
+    alfa = page.evaluate("""()=>{const c=document.getElementById('wcv'),x=c.getContext('2d');
+      return x.getImageData(Math.round(c.width*0.3),Math.round(c.height*0.78),1,1).data[3]}""")
+    assert alfa > 0
+
+
+def test_interrogacao_some_ao_mostrar_resposta(page):
+    abre_escrita(page)
+    assert page.locator("#wq").is_visible()
+    traco(page)
+    revela(page)
+    assert not page.locator("#wq").is_visible()
