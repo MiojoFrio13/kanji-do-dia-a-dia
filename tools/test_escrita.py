@@ -220,3 +220,32 @@ def test_interrogacao_some_ao_mostrar_resposta(page):
     traco(page)
     revela(page)
     assert not page.locator("#wq").is_visible()
+
+
+# ---------- entradas, créditos e empacotamento ----------
+def test_entrada_na_home_e_credito(browser, base_url):
+    pg = abre(browser, base_url, 360, 740)
+    assert "KanjiVG" in pg.inner_text(".foot")
+    b = botao(pg, "Escrever")
+    assert b.bounding_box()["height"] >= 44
+    b.click()
+    pg.wait_for_selector("#wcv")
+    assert pg.evaluate("WRITE") is True
+    assert pg.errors == []
+    pg.context.close()
+
+
+def test_entrada_no_tema(page):
+    page.evaluate("openTheme('tempo')")
+    botao(page, "Escrever este tema").click()
+    page.wait_for_selector("#wcv")
+    assert page.evaluate("DECK") == "tempo" and page.evaluate("cur.th") == "tempo"
+
+
+def test_empacotamento_e_documentos():
+    def ler(*p):
+        return open(os.path.join(ROOT, *p), encoding="utf-8").read()
+    assert "strokes.json" in ler("apk", "montar.bat")
+    assert "strokes.json" in ler("apk", "LEIA-ME.md")
+    readme = ler("README.md")
+    assert "KanjiVG" in readme and "strokes.json" in readme and "Escrever" in readme

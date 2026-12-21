@@ -212,6 +212,8 @@ main.writing{padding:10px 6px;justify-content:safe center}
 .wq,.wstatic{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#c9d0f5;font-size:min(30vw,150px);font-weight:700}
 .wstatic{color:#23284a}
 .wr [hidden]{display:none}
+.wrow2{margin-top:8px}
+.foot .cr{width:100%;text-align:center;font-size:11px;color:#9aa6e8;margin-top:6px}
 .winfo{margin:8px 2px 0;font-size:13px;color:#6b72a8}
 .wmsg{min-height:20px;text-align:center;font-size:13.5px;margin-top:6px;font-weight:650}
 .wr .btns{width:100%;margin-top:8px;gap:8px}
@@ -501,8 +503,9 @@ function renderHome(m){
   ${streakCard()}
   <div class="goal"><div class="t"><span>Meta de hoje</span><span>${n}/${GOAL} cards</span></div><div class="pb"><i style="width:${n/GOAL*100}%"></i></div></div>
   <div class="top3"><button class="pri" onclick="openDeck(null)">Misto do dia</button><button onclick="setMode('err')">Erros (${errs().length})</button><button onclick="setMode('all')">Tudo</button></div>
+  <div class="top3 wrow2"><button onclick="openWrite(null)">✍ Escrever (misto do dia)</button></div>
   <div class="grid">${cards}</div>
-  <div class="foot"><button class="link" onclick="openBackup()">Backup</button><button class="link" onclick="openRestore()">Restaurar</button><button class="link" onclick="resetAll(this)">Zerar progresso</button></div>`;
+  <div class="foot"><button class="link" onclick="openBackup()">Backup</button><button class="link" onclick="openRestore()">Restaurar</button><button class="link" onclick="resetAll(this)">Zerar progresso</button><div class="cr">Traços: KanjiVG (© Ulrich Apel, CC BY-SA 3.0)</div></div>`;
 }
 function renderTheme(m){
   const today=day();const L=DATA.filter(c=>c.th===DECK);const np=Math.ceil(L.length/PSIZE);
@@ -513,7 +516,7 @@ function renderTheme(m){
     return `<div class="partwrap"><button class="part${full?' done':''}" onclick="openDeck('${DECK}',${p})"><div class="pg">${P.slice(0,12).map(c=>`<span>${c.k}</span>`).join('')}</div><div class="pt"><b>Parte ${p+1}</b>${full?'<span class="tag">dominada</span>':''}${due?`<span class="badge" style="position:static;margin-left:8px">${due}</span>`:''}<small>${seen} de ${P.length} vistos</small><div class="pb"><i style="width:${seen/P.length*100}%"></i></div></div></button>${act}</div>`}).join('');
   const today2=day();
   const tiles=L.map(c=>{const st=S[c.k];const cls=!st?'':st.err>0?'err':st.due<=today2?'due':st.box>=2?'ok':'';return `<div class="tile ${cls}"><div class="k">${c.k}</div><div class="m">${c.pt.split(/[;,]/)[0]}</div></div>`}).join('');
-  m.innerHTML=`<div class="top3"><button class="pri" onclick="openDeck('${DECK}')">Misto do tema (${L.length})</button></div><div class="plist">${parts}</div>
+  m.innerHTML=`<div class="top3"><button class="pri" onclick="openDeck('${DECK}')">Misto do tema (${L.length})</button><button onclick="openWrite('${DECK}')">✍ Escrever este tema</button></div><div class="plist">${parts}</div>
   <div class="refh"><span>Todos os kanjis deste tema</span><span class="leg"><small><i style="background:#fff;border-color:#9aa3c9"></i>novo</small><small><i style="background:#ffb627;border-color:#c98300"></i>↻ revisar hoje</small><small><i style="background:#d63a34;border-color:#9f241f"></i>✕ errou</small><small><i style="background:#1f9d55;border-color:#14753f"></i>✓ aprendendo bem</small></span></div><div class="tiles">${tiles}</div>`;
 }
 function endBtns(){const e=errs().length;
