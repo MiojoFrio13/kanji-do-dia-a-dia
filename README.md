@@ -6,7 +6,7 @@ Flashcards dos **2.136 kanjis de uso comum (jōyō)** para quem já sabe um pouc
 
 ## O que tem
 - **Cards que viram:** de um lado o kanji, do outro o significado em português, as leituras ON e KUN e uma palavra de exemplo. Arrastar para a direita é "Já sei", para a esquerda é "Revisar".
-- **16 baralhos por tema** (Números, Tempo, Pessoas, Corpo, Saúde, Comida...), cada um dividido em partes de 25 kanjis, mais um misto do dia, um baralho de erros e a revisão de tudo.
+- **32 baralhos por tema**, em cinco seções (Para começar, Pessoas e sociedade, O mundo em volta, Ações, Por dentro), cada um dividido em partes de 25 kanjis, mais um misto do dia, um baralho de erros e a revisão de tudo.
 - **Revisão espaçada:** o que ela acerta volta em 1, 2, 4, 8, 16 e 32 dias; o que erra volta amanhã.
 - **Tori, o passarinho:** mascote que comemora, cobra e faz piada. Tem sequência de dias com chama, meta diária de 20 cards e pontos.
 - **Aba Escrever:** a Hiromi vê o significado em português (ou a leitura em romaji com □ no lugar do kanji), escreve com o dedo ou a caneta, vê o kanji certo com os traços animados na ordem e diz se acertou. Dá para **Refazer**: a 1ª tentativa é a que conta na revisão.

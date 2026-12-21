@@ -9,27 +9,6 @@ from playwright.sync_api import sync_playwright
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 
 
-@pytest.fixture(scope="session")
-def base_url():
-    class H(http.server.SimpleHTTPRequestHandler):
-        def log_message(self, *a):
-            pass
-    srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(H, directory=ROOT))
-    threading.Thread(target=srv.serve_forever, daemon=True).start()
-    yield "http://127.0.0.1:%d/index.html" % srv.server_address[1]
-    srv.shutdown()
-
-
-@pytest.fixture(scope="session")
-def browser():
-    with sync_playwright() as p:
-        exe = os.environ.get("CHROME", "/usr/bin/google-chrome")
-        kw = {"executable_path": exe, "args": ["--no-sandbox"]} if os.path.exists(exe) else {}
-        b = p.chromium.launch(**kw)
-        yield b
-        b.close()
-
-
 def abre(browser, base_url, w=390, h=780):
     ctx = browser.new_context(viewport={"width": w, "height": h}, has_touch=True, is_mobile=True, device_scale_factor=2)
     pg = ctx.new_page()

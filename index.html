@@ -213,6 +213,7 @@ main.writing{padding:10px 6px;justify-content:safe center}
 .wstatic{color:#23284a}
 .wr [hidden]{display:none}
 .wrow2{margin-top:8px}
+.sec{margin-bottom:0}.sec+.grid{margin-top:8px}
 .foot .cr{width:100%;text-align:center;font-size:11px;color:#9aa6e8;margin-top:6px}
 .winfo{margin:8px 2px 0;font-size:13px;color:#6b72a8}
 .wmsg{min-height:20px;text-align:center;font-size:13.5px;margin-top:6px;font-weight:650}
@@ -433,7 +434,11 @@ function undoDomino(p){
   const t=$('toast');if(t)t.classList.remove('on');renderTheme($('main'));toast('oi','Desfeito. Os kanjis voltaram como novos.',2600);
 }
 
-const TH={numeros:['Números','数'],tempo:['Tempo','時'],pessoas:['Pessoas','人'],governo:['Governo e sociedade','政'],trabalho:['Trabalho e dinheiro','金'],lugares:['Lugares e direções','場'],corpo:['Corpo','体'],saude:['Saúde','医'],educacao:['Educação','学'],natureza:['Natureza','森'],comida:['Comida','食'],casa:['Casa e objetos','家'],animais:['Animais','犬'],comunicacao:['Comunicação','話'],acoes:['Ações','動'],ideias:['Ideias e qualidades','意']};
+const TH={numeros:['Números','数'],tempo:['Tempo','時'],pessoas:['Pessoas','人'],governo:['Governo e sociedade','政'],trabalho:['Trabalho e dinheiro','金'],lugares:['Lugares e direções','場'],corpo:['Corpo','体'],saude:['Saúde','医'],educacao:['Educação','学'],natureza:['Natureza','森'],comida:['Comida','食'],casa:['Casa e objetos','家'],animais:['Animais','犬'],comunicacao:['Comunicação','話'],
+ movimento:['Ir e vir','動'],maos:['Com as mãos','持'],criar:['Fazer e criar','作'],mudanca:['Mudar e acontecer','変'],unir:['Juntar e separar','結'],conflito:['Luta e proteção','戦'],dar:['Dar, receber e ajudar','助'],perceber:['Ver, procurar e mostrar','見'],pensar:['Pensar e decidir','思'],vida:['Vida e rotina','活'],
+ sentimentos:['Sentimentos','感'],carater:['Jeito de ser','徳'],espirito:['Espírito, arte e sorte','神'],
+ formas:['Tamanho e forma','形'],medidas:['Quantidade e ordem','量'],cores:['Cores e luz','色'],qualidades:['Qualidades','良'],logica:['Relações e noções','同']};
+const SECOES=[['Para começar',['numeros','tempo','medidas','formas','cores']],['Pessoas e sociedade',['pessoas','educacao','comunicacao','trabalho','governo']],['O mundo em volta',['natureza','animais','comida','casa','lugares','corpo','saude']],['Ações',['movimento','maos','vida','perceber','pensar','dar','criar','mudanca','unir','conflito']],['Por dentro',['sentimentos','carater','espirito','qualidades','logica']]];
 const PSIZE=25;
 function prep(){const n={};DATA.forEach(c=>{n[c.th]=(n[c.th]||0);c.part=Math.floor(n[c.th]++/PSIZE)})}
 let PART=null;
@@ -496,15 +501,16 @@ function render(){
 }
 function renderHome(m){
   const today=day();const g=greet();const n=Math.min(todayN(),GOAL);
-  const cards=Object.keys(TH).filter(t=>DATA.some(c=>c.th===t)).map(t=>{const L=DATA.filter(c=>c.th===t);const seen=L.filter(c=>S[c.k]).length;
+  const card=t=>{const L=DATA.filter(c=>c.th===t);const seen=L.filter(c=>S[c.k]).length;
     const due=L.filter(c=>S[c.k]&&S[c.k].due<=today).length;
-    return `<button class="deck" onclick="openTheme('${t}')">${due?`<span class="badge">${due}</span>`:''}<div class="g">${TH[t][1]}</div><h3>${TH[t][0]}</h3><small>${seen} de ${L.length} vistos</small><div class="pb"><i style="width:${seen/L.length*100}%"></i></div></button>`}).join('');
+    return `<button class="deck" onclick="openTheme('${t}')">${due?`<span class="badge">${due}</span>`:''}<div class="g">${TH[t][1]}</div><h3>${TH[t][0]}</h3><small>${seen} de ${L.length} vistos</small><div class="pb"><i style="width:${seen/L.length*100}%"></i></div></button>`};
+  const cards=SECOES.map(([n,ts])=>`<div class="refh sec"><span>${n}</span></div><div class="grid">${ts.map(card).join('')}</div>`).join('');
   m.innerHTML=`<div class="hero">${bird(g[0],96)}<div class="bubble">${g[1]}</div></div>
   ${streakCard()}
   <div class="goal"><div class="t"><span>Meta de hoje</span><span>${n}/${GOAL} cards</span></div><div class="pb"><i style="width:${n/GOAL*100}%"></i></div></div>
   <div class="top3"><button class="pri" onclick="openDeck(null)">Misto do dia</button><button onclick="setMode('err')">Erros (${errs().length})</button><button onclick="setMode('all')">Tudo</button></div>
   <div class="top3 wrow2"><button onclick="openWrite(null)">✍ Escrever (misto do dia)</button></div>
-  <div class="grid">${cards}</div>
+  ${cards}
   <div class="foot"><button class="link" onclick="openBackup()">Backup</button><button class="link" onclick="openRestore()">Restaurar</button><button class="link" onclick="resetAll(this)">Zerar progresso</button><div class="cr">Traços: KanjiVG (© Ulrich Apel, CC BY-SA 3.0) · Leituras: Kanjium (CC BY-SA 4.0)</div></div>`;
 }
 function renderTheme(m){
