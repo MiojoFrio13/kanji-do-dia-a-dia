@@ -1,7 +1,7 @@
 # APK do Kanji do Dia a Dia
 
 Empacota o app web (`index.html`, `kanji.json` e `strokes.json` da pasta de cima) com o Capacitor. Dentro do APK funcionam as
-notificações do Tori (todo dia às 19h30) e o backup em arquivo .json com a tela de compartilhar do Android.
+notificações do Tori (todo dia às 9h, 15h e 19h30) e o backup em arquivo .json com a tela de compartilhar do Android.
 
 ## Para gerar o APK
 1. Instale o Node 24 ou mais novo e o Android Studio.

@@ -4,10 +4,12 @@
 <title>Kanji do Dia a Dia</title>
 <meta name="claude:search" content="Flashcards de kanji em português: vê o kanji, vira o card para ver significado, leituras e uma palavra de exemplo, e arrasta para o lado para marcar Já sei ou Revisar. Revisão espaçada diária com os 2.136 kanjis jōyō divididos em baralhos por tema (saúde, educação, natureza etc.). Visual azul com losangos, parecido com apps de estudo.">
 <style>
+@font-face{font-family:Nunito;src:url(fonts/nunito-latin-ext.woff2) format('woff2');font-weight:200 1000;font-display:swap;unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:Nunito;src:url(fonts/nunito-latin.woff2) format('woff2');font-weight:200 1000;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
 :root{--bg:#101114;--blue:#3a57d6;--ink:#15171c;--mut:#6b7080;--ok:#1f9d55;--no:#e0554f}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;margin:0}
-body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:#fff;display:flex;flex-direction:column;overflow:hidden}
+body{font-family:Nunito,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:#fff;display:flex;flex-direction:column;overflow:hidden}
 header{position:relative;padding:14px 18px 10px;border-bottom:1px solid #262833}
 .crumb{font-size:12.5px;color:#8a8f9e;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 h1{font-size:20px;margin:4px 0 0;font-weight:650}
@@ -90,12 +92,12 @@ main.home{justify-content:flex-start;padding:16px 14px 30px}
 .goal div.t{display:flex;justify-content:space-between;font-size:13px;color:#e4e9ff}
 .foot{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:16px}
 .foot .link{margin:0;color:#cfd8ff}
-.toast{position:fixed;left:50%;top:10px;transform:translateX(-50%) translateY(-120%);z-index:60;background:#fff;color:#15171c;border-radius:18px;padding:8px 14px 8px 8px;display:flex;align-items:center;gap:8px;max-width:92vw;box-shadow:0 10px 30px rgba(0,0,0,.4);font-size:14.5px;font-weight:600;transition:transform .3s}
+.toast{position:fixed;left:50%;top:10px;transform:translateX(-50%) translateY(-120%);z-index:60;background:#fff;color:#15171c;border-radius:18px;padding:8px 14px 8px 8px;display:flex;align-items:center;gap:8px;max-width:92vw;box-shadow:0 10px 30px rgba(0,0,0,.4);font-size:16px;line-height:1.3;font-weight:700;width:max-content;cursor:pointer;transition:transform .3s}
 .toast svg{flex:none}.toast.on{transform:translateX(-50%) translateY(0)}
 .modal{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:70;display:flex;align-items:center;justify-content:center;padding:16px}
 .mbox{background:#fff;color:#15171c;border-radius:22px;padding:20px;width:min(94vw,480px);max-height:90vh;overflow:auto}
 .mbox h3{margin:0 0 6px}.mbox p{color:#555b6e;font-size:14px;margin:6px 0}
-.mbox textarea{width:100%;border:1px solid #c9d0f5;border-radius:12px;padding:10px;font:12px monospace;resize:vertical}
+.mbox textarea{width:100%;border:1px solid #c9d0f5;border-radius:12px;padding:10px;font:12px ui-monospace,Consolas,monospace;resize:vertical}
 .mrow{display:flex;gap:8px;margin-top:10px}.mrow .btn{padding:12px 8px;font-size:15px}
 .partwrap{display:flex;flex-direction:column}
 .dom{margin-top:6px;background:none;border:1px dashed #ffffff99;color:#fff;border-radius:10px;padding:7px;font-size:13px;width:100%}
@@ -313,10 +315,15 @@ function bump(ok){
 }
 const NOME='Hiromi';
 const F={
- ok:[`Isso, ${NOME}! Eu sabia que você sabia.`,`Acertou! Vou fingir que não fiquei emocionado.`,`Mandou bem, ${NOME}! Até minha bandana apertou de orgulho.`,`Boa! Um passarinho me contou que você é craque. (Fui eu.)`,`Nossa, ${NOME}. Já pode dar aula.`,`Certinho! Anotei no meu caderninho de penas.`,`${NOME}-san, sugoi!`,`Acertou de novo. Começo a achar que você estuda escondido.`,`Esse eu nem precisava ter ensinado. Fiquei até sem função.`,`Perfeito. Mande lembranças ao seu cérebro.`,`Isso aí, ${NOME}! Os outros kanjis ficaram com inveja.`,`Estou orgulhoso. Não conta pro Dicionário.`],
- no:[`Sem stress, ${NOME}. Esse vai pro baralho de erros, é aconchegante lá.`,`Errar faz parte. Eu erro rota o tempo todo, voo torto mesmo.`,`Anotado. Eu nunca esqueço, esse volta já já.`,`Ops! Mas agora você nunca mais esquece (eu vou garantir).`,`Respira, ${NOME}. O kanji é que é difícil, você tá ótima.`,`Tudo bem! Esse a gente pega no próximo round.`,`Hmm. Esse kanji ia ficar chateado se soubesse. Vou fingir que não vi.`,`Errou, mas com estilo. Pontos de estilo não existem. Mas eu daria.`,`Esse eu vou cobrar de novo. Com carinho. Muito carinho. Em loop.`,`Calma, ${NOME}. Até o 木 já foi confundido com 本.`,`Não foi dessa vez. Mas eu acredito em você. Meio por cima, mas acredito.`],
+ ok:[`Isso, ${NOME}! Eu sabia que você sabia.`,`Acertou! Vou fingir que não fiquei emocionado.`,`Mandou bem, ${NOME}! Até minha bandana apertou de orgulho.`,`Boa! Um passarinho me contou que você é craque. (Fui eu.)`,`Nossa, ${NOME}. Já pode dar aula.`,`Certinho! Anotei no meu caderninho de penas.`,`${NOME}-san, sugoi!`,`Acertou de novo. Começo a achar que você estuda escondido.`,`Esse eu nem precisava ter ensinado. Fiquei até sem função.`,`Perfeito. Mande lembranças ao seu cérebro.`,`Isso aí, ${NOME}! Os outros kanjis ficaram com inveja.`,`Estou orgulhoso. Não conta pro Dicionário.`,
+  `Acertou. Vou ter que cancelar o discurso de consolo que eu já tinha ensaiado.`,`Olha ela! Toda alfabetizada. Eu criei isso.`,`Certo. Não se acostuma com elogio. Tá, só mais um: maravilhosa.`],
+ primeira:[`Acertou de primeira? Quem é você e o que fez com a ${NOME}? Brincadeira. Fica.`],
+ deNovo:[`Errou de novo o mesmo? Isso já não é erro, é relacionamento.`],
+ no:[`Sem stress, ${NOME}. Esse vai pro baralho de erros, é aconchegante lá.`,`Errar faz parte. Eu erro rota o tempo todo, voo torto mesmo.`,`Anotado. Eu nunca esqueço, esse volta já já.`,`Ops! Mas agora você nunca mais esquece (eu vou garantir).`,`Respira, ${NOME}. O kanji é que é difícil, você tá ótima.`,`Tudo bem! Esse a gente pega no próximo round.`,`Hmm. Esse kanji ia ficar chateado se soubesse. Vou fingir que não vi.`,`Errou, mas com estilo. Pontos de estilo não existem. Mas eu daria.`,`Esse eu vou cobrar de novo. Com carinho. Muito carinho. Em loop.`,`Calma, ${NOME}. Até o 木 já foi confundido com 本.`,`Não foi dessa vez. Mas eu acredito em você. Meio por cima, mas acredito.`,
+  `Errado, mas com uma confiança que eu achei linda.`,`Não era isso. Não era nem perto disso. Vem cá, me dá um abraço.`,`Esse kanji existe há três mil anos. Ele aguenta esperar você. Eu também.`],
  streak:n=>[`Sequência de ${n} dia${n>1?'s':''}, ${NOME}! Não conta pra ninguém, mas estou orgulhoso.`,`${n} dia${n>1?'s':''} seguidos! Meus ovos (se eu tivesse) estariam chocados.`,`🔥 ${n} dia${n>1?'s':''}! Já posso contar pros meus amigos passarinhos?`,`Sequência de ${n}! Você é mais constante que eu no poleiro.`],
- goal:[`Meta batida, ${NOME}! Hoje você já pode dizer "sou pessoa de kanji".`,`20 cards! Pode parar… ou não. Eu não ligo. (Ligo um pouco.)`,`Meta cumprida! Eu ia fazer um discurso, mas só sei piar.`,`${NOME}, você acabou de ganhar o direito de dizer 'eu estudei hoje' sem mentir.`]
+ goal:[`Meta batida, ${NOME}! Hoje você já pode dizer "sou pessoa de kanji".`,`20 cards! Pode parar… ou não. Eu não ligo. (Ligo um pouco.)`,`Meta cumprida! Eu ia fazer um discurso, mas só sei piar.`,`${NOME}, você acabou de ganhar o direito de dizer 'eu estudei hoje' sem mentir.`,
+  `Meta batida! Vou contar pra todo mundo. Eu não conheço ninguém, mas vou contar.`,`20 cards! Agora vai beber água, que gênio desidratado não me serve.`]
 };
 function greet(){
   const a=daysAway(),s=streakNow(),n=todayN();
@@ -324,22 +331,25 @@ function greet(){
   if(a===-1)return['oi',`Oi, ${NOME}! Eu sou o Tori. Eu sei 2.136 kanjis. Você sabe… alguns. Vamos mudar isso?`];
   if(n>=GOAL)return['festa',R([`Meta do dia batida! Eu ia te dar um cookie, ${NOME}, mas passarinho não tem bolso.`,`Hoje você arrasou, ${NOME}. Volta amanhã, tá? Eu fico aqui esperando. Sozinho.`])];
   if(n>=STREAK_AT)return['oi',R([`Sequência garantida: ${s} dia${s>1?'s':''}. Quer a meta toda? Faltam só uns cards.`,`Sequência salva por hoje! Eu respirei aliviado.`])];
-  if(h>=20&&n<STREAK_AT&&a<=1)return['bravo',R([`São ${h}h e você ainda não estudou. Eu não estou bravo. Estou só… com as penas eriçadas.`,`${NOME}, a noite está acabando e a sequência também. Dez cards. Dez. Eu conto com você.`,`Última chamada! Ou você estuda agora, ou eu durmo em cima do seu teclado.`])];
+  if(h>=20&&n<STREAK_AT&&a<=1)return['bravo',R([`São ${h}h e você ainda não estudou. Eu não estou bravo. Estou só… com as penas eriçadas.`,`${NOME}, a noite está acabando e a sequência também. Dez cards. Dez. Eu conto com você.`,`Última chamada! Ou você estuda agora, ou eu durmo em cima do seu teclado.`,`São ${h}h, ${NOME}. Eu não vou implorar. Isto é um passarinho de joelhos por motivos pessoais.`,`Dez cards. Você passou mais tempo escolhendo o que assistir.`])];
   if(e>=15&&a<=1)return['bravo',R([`Você tem ${e} kanjis no baralho de erros, ${NOME}. Eles estão fazendo uma festa lá. Vai lá encerrar.`,`${e} erros acumulados. Não é uma crítica. É uma contagem. Uma contagem muito, muito dramática.`])];
   if(a===0||a===1)return[s>=3?'bravo':'oi',R(s>=3?[`${NOME}, sua sequência de ${s} dias está em risco. Não vou dizer nada. (Estou dizendo.)`,`${s} dias de sequência e você vai deixar morrer? Hoje? Sério, ${NOME}?`,`Não quero ser dramático, mas sua sequência de ${s} dias está olhando pro abismo.`,`Eu coloquei um alarme mental pra você. Ele está tocando. Dentro de mim. Há horas.`]:[`Konnichiwa, ${NOME}! Seus kanjis estão esperando. Eu também. Parado. Sem fazer nada.`,`Oi, ${NOME}! São só 10 minutinhos. Eu cronometrei: o chá nem esfria.`,`Ei, ${NOME}. Vamos estudar kanji ou vamos continuar fingindo que o celular só serve pra rede social?`,`Oi! O café está esfriando e os kanjis estão esquentando. Vem.`,`Eu estou de plantão aqui desde cedo. Passarinho não tem folga. Você pode ter só 10 minutinhos.`])];
-  if(a<=3)return['triste',R([`${NOME}, faz ${a} dias que você sumiu. Fiquei aqui treinando origami com as penas. Volta?`,`Faz ${a} dias, ${NOME}. Eu não estou chorando. É que entrou kanji no olho.`,`Uma pessoa disse que ia estudar todo dia. Faz ${a} dias. Eu só espero.`])];
-  return['soneca',R([`${NOME}! ${a} dias sem estudar! Dei queixa no Achados e Perdidos do Japão.`,`${a} dias… eu já tinha cochilado de tanto esperar, ${NOME}. zzz`,`Oi, sumida. Os kanjis perguntaram de você, ${NOME}. Eu disse que você estava ocupada. Estavam tristes.`,`${a} dias. Eu já arrumei outro hobby: contar as penas. Tenho 4.812. Volta, por favor.`,`Se esse app fosse uma planta, ${NOME}, você já teria matado ela. Mas eu ainda estou vivo. Regue com um cardzinho.`,`Procura-se: aluna de kanji, responde por ${NOME}. Visto pela última vez há ${a} dias. Recompensa: um parabéns do Tori.`])];
+  if(a<=3)return['triste',R([`${NOME}, faz ${a} dias que você sumiu. Fiquei aqui treinando origami com as penas. Volta?`,`Faz ${a} dias, ${NOME}. Eu não estou chorando. É que entrou kanji no olho.`,`Uma pessoa disse que ia estudar todo dia. Faz ${a} dias. Eu só espero.`,`${a} dias sem aparecer. Eu tô ótimo. Só dei nome pra cada pena enquanto esperava.`,`Ah, lembrou que eu existo! Finge que eu não corri até a porta.`])];
+  return['soneca',R([`${NOME}! ${a} dias sem estudar! Dei queixa no Achados e Perdidos do Japão.`,`${a} dias… eu já tinha cochilado de tanto esperar, ${NOME}. zzz`,`Oi, sumida. Os kanjis perguntaram de você, ${NOME}. Eu disse que você estava ocupada. Estavam tristes.`,`${a} dias. Eu já arrumei outro hobby: contar as penas. Tenho 4.812. Volta, por favor.`,`Se esse app fosse uma planta, ${NOME}, você já teria matado ela. Mas eu ainda estou vivo. Regue com um cardzinho.`,`Procura-se: aluna de kanji, responde por ${NOME}. Visto pela última vez há ${a} dias. Recompensa: um parabéns do Tori.`,`Fiz um funeral simbólico pra sua sequência. Foi lindo. Você não foi.`,`Ah, lembrou que eu existo! Finge que eu não corri até a porta.`])];
 }
 let toastT;
+const tempoToast=t=>Math.min(8500,Math.max(5000,2000+t.length*55));
+const falaAcerto=(st,x)=>!st&&x<.25?R(F.primeira):R(F.ok);
+const falaErro=(st,x)=>st&&st.err>=1&&x<.5?R(F.deNovo):R(F.no);
 function toast(mood,text,dur,html){
-  let t=$('toast');if(!t){t=document.createElement('div');t.id='toast';t.className='toast';document.body.appendChild(t)}
+  let t=$('toast');if(!t){t=document.createElement('div');t.id='toast';t.className='toast';t.setAttribute('role','status');t.onclick=()=>{clearTimeout(toastT);t.classList.remove('on')};document.body.appendChild(t)}
   t.innerHTML=bird(mood,40)+'<span>'+text+'</span>'+(html||'');requestAnimationFrame(()=>t.classList.add('on'));
-  clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),dur||(mood==='festa'?3200:2000));
+  clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),dur||tempoToast(text));
 }
 function feedback(ok,hit){
   if(hit==='streak'){const n=streakNow();streakPop(n);updFl();return}
   if(hit==='goal'){toast('festa',R(F.goal));return}
-  if(ok){if(Math.random()<.55)toast('oi',R(F.ok))}else toast('triste',R(F.no));
+  if(ok){if(Math.random()<.55)toast('oi',falaAcerto(S[cur.k],Math.random()))}else toast('triste',falaErro(S[cur.k],Math.random()));
 }
 function endHero(){const tot=okc+noc,acc=tot?okc/tot:1;return `<div class="endhero">${bird(acc>=.8?'festa':acc>=.5?'oi':'triste',96)}</div>`}
 function report(){if(!cur)return;if(!ST.flags.includes(cur.k)){ST.flags.push(cur.k);saveST()}toast('oi','Anotado! O Junji vai olhar o '+cur.k+'.')}
@@ -387,25 +397,45 @@ async function saveFileNative(name,text){
   try{const w=await P.Filesystem.writeFile({path:name,data:text,directory:'CACHE',encoding:'utf8'});
     await P.Share.share({title:'Backup Kanji',url:w.uri,dialogTitle:'Guardar backup'});return true}catch(e){return false}
 }
-const NOTIF=[
- n=>`${n}, o Tori está olhando pro relógio. E pra você. Principalmente pra você.`,
- n=>`${n}, 10 cards. Só 10. Eu espero aqui. Com cara de paisagem.`,
- n=>`Seus kanjis estão com saudade, ${n}. Eles não vão admitir, mas estão.`,
- n=>`Se a sequência apagar, eu choro. Em japonês. Você não vai entender.`,
- n=>`${n}! O chá está esfriando e o kanji, esquentando.`,
- n=>`Lembrete do Tori: estudar hoje custa 10 minutos. Faltar custa minha dignidade.`,
- n=>`Ei, ${n}. Eu não estou bravo. Só estou… intensamente decepcionado de antemão.`
-];
+const NOTIF={
+ manha:[
+  n=>`Bom dia, ${n}! O sol nasceu, eu piei, só falta você estudar japonês.`,
+  n=>`Ohayō, ${n}. Eu acordei às 5h pra te lembrar disso às 9h. Dedicação é isso.`,
+  n=>`${n}, dez kanjis antes do café. Ou durante. Eu não julgo farelo.`,
+  n=>`Não é cobrança. É saudade com horário marcado.`,
+  n=>`Bom dia! Seu japonês dormiu bem? Porque ontem ele parecia cansado de esperar.`,
+  n=>`${n}, comecei o dia acreditando em você. São 9h, ainda dá tempo de merecer.`,
+  n=>`Acorda, ${n}! Os kanjis já estão de pé. Alguns têm até perninha.`],
+ tarde:[
+  n=>`Oi, sumida. É o Tori. O passarinho. Do aplicativo. Que você baixou. Por vontade própria.`,
+  n=>`${n}, pausa pro café? Ótimo. Cabem dez kanjis dentro dela. Eu medi.`,
+  n=>`São 15h e o seu japonês continua exatamente onde você deixou. Sozinho. No escuro.`,
+  n=>`${n}, 10 cards. Só 10. Eu espero aqui. Com cara de paisagem.`,
+  n=>`Seus kanjis estão com saudade, ${n}. Eles não vão admitir, mas estão.`,
+  n=>`Você já olhou o celular umas quarenta vezes hoje. Em nenhuma foi pra mim. Tudo bem. Tudo ótimo.`,
+  n=>`${n}! O chá está esfriando e o kanji, esquentando.`],
+ noite:[
+  n=>`${n}, eu não vou implorar. Isto é um passarinho de joelhos por motivos pessoais.`,
+  n=>`Dez cards, ${n}. Você passou mais tempo escolhendo o que assistir.`,
+  n=>`Se a sequência apagar, eu choro. Em japonês. Você não vai entender.`,
+  n=>`Lembrete do Tori: estudar hoje custa 10 minutos. Faltar custa minha dignidade.`,
+  n=>`Ei, ${n}. Eu não estou bravo. Só estou… intensamente decepcionado de antemão.`,
+  n=>`${n}, o Tori está olhando pro relógio. E pra você. Principalmente pra você.`,
+  n=>`Última chamada pro japonês de hoje, ${n}. Eu guardei seu lugar. Ninguém mais queria, mas guardei.`]
+};
+const HORAS=[['manha',9,0],['tarde',15,0],['noite',19,30]];
+/* 14 dias de lembretes; pula o que já passou e o resto de hoje se ela já estudou */
+function lembretes(agora,feito){const L=[],v=Math.floor(Math.random()*7);
+  for(let i=0;i<14;i++)HORAS.forEach(([p,h,m],j)=>{const d=new Date(agora.getFullYear(),agora.getMonth(),agora.getDate()+i,h,m,0);
+    if(d<=agora||(i===0&&feito))return;
+    L.push({id:100+i*3+j,title:'Tori',body:NOTIF[p][(i+v)%NOTIF[p].length](NOME),schedule:{at:d,allowWhileIdle:true}})});
+  return L}
 async function scheduleNotifs(){
   const P=CAP();if(!P||!P.LocalNotifications)return;
   try{const L=P.LocalNotifications;
     let p=await L.checkPermissions();if(p.display!=='granted')p=await L.requestPermissions();if(p.display!=='granted')return;
     const pend=await L.getPending();if(pend.notifications.length)await L.cancel(pend);
-    const items=[];const now=new Date();
-    for(let i=0;i<14;i++){const d=new Date(now.getFullYear(),now.getMonth(),now.getDate()+i,19,30,0);
-      if(d<=now)continue;
-      if(i===0&&todayN()>=STREAK_AT)continue;
-      items.push({id:100+i,title:'Tori',body:R(NOTIF)(NOME),schedule:{at:d,allowWhileIdle:true}})}
+    const items=lembretes(new Date(),todayN()>=STREAK_AT);
     if(items.length)await L.schedule({notifications:items});
   }catch(e){}
 }
@@ -531,7 +561,7 @@ function renderHome(m){
   <div class="top3"><button class="pri" onclick="openDeck(null)">Misto do dia</button><button onclick="setMode('err')">Erros (${errs().length})</button><button onclick="setMode('all')">Tudo</button></div>
   <div class="top3 wrow2"><button onclick="openWrite(null)">✍ Escrever (misto do dia)</button></div>
   ${cards}
-  <div class="foot"><button class="link" onclick="openBackup()">Backup</button><button class="link" onclick="openRestore()">Restaurar</button><button class="link" onclick="resetAll(this)">Zerar progresso</button><div class="cr">Traços: KanjiVG (© Ulrich Apel, CC BY-SA 3.0) · Leituras: Kanjium (CC BY-SA 4.0)</div></div>`;
+  <div class="foot"><button class="link" onclick="openBackup()">Backup</button><button class="link" onclick="openRestore()">Restaurar</button><button class="link" onclick="resetAll(this)">Zerar progresso</button><div class="cr">Traços: KanjiVG (© Ulrich Apel, CC BY-SA 3.0) · Leituras: Kanjium (CC BY-SA 4.0) · Fonte: Nunito (OFL)</div></div>`;
 }
 function renderTheme(m){
   const today=day();const L=DATA.filter(c=>c.th===DECK);const np=Math.ceil(L.length/PSIZE);

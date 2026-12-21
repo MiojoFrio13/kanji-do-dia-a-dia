@@ -35,3 +35,5 @@ Os traços e a ordem dos traços vêm do KanjiVG (© Ulrich Apel, CC BY-SA 3.0):
 
 ## Licença
 Código: MIT. Os dados de dicionário seguem a licença CC BY-SA 4.0 do EDRDG.
+
+Fonte do app: Nunito (licença OFL 1.1, em `fonts/OFL.txt`).
