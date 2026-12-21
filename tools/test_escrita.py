@@ -249,3 +249,29 @@ def test_empacotamento_e_documentos():
     assert "strokes.json" in ler("apk", "LEIA-ME.md")
     readme = ler("README.md")
     assert "KanjiVG" in readme and "strokes.json" in readme and "Escrever" in readme
+
+
+# ---------- achados da revisão final ----------
+def test_romaji_katakana_ponto_e_tchi(page):
+    got = page.evaluate("['ホンコン','メガネ','かお.る','まっち','エツ'].map(romaji)")
+    assert got == ["honkon", "megane", "kaoru", "matchi", "etsu"]
+
+
+def test_resposta_atrasada_nao_aparece_na_tela_errada(page):
+    page.evaluate("STROKES=null;STRP=new Promise(r=>{window.__rs=r});0")
+    abre_escrita(page)
+    traco(page)
+    k = page.evaluate("cur.k")
+    botao(page, "Ver resposta").click()
+    botao(page, "Acertei").click()
+    assert page.evaluate("cur.k") != k
+    page.evaluate("fetch('strokes.json').then(r=>r.json()).then(j=>{STROKES=j;window.__rs(j)})")
+    page.wait_for_timeout(800)
+    assert page.inner_text("#wmsg") == "" and page.locator("#wans path").count() == 0
+
+
+def test_teclado_no_modo_escrever_nao_quebra(page):
+    abre_escrita(page)
+    for tecla in ("Space", "Enter", "ArrowRight", "ArrowLeft"):
+        page.keyboard.press(tecla)
+    assert page.locator("#wcv").is_visible()

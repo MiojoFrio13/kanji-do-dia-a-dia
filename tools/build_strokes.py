@@ -28,7 +28,10 @@ def round_path(d, nd=1):
     def r(m):
         v = round(float(m.group()), nd)
         t = ("%.*f" % (nd, v)).rstrip("0").rstrip(".")
-        return "0" if t in ("-0", "") else t
+        if t in ("-0", ""):
+            # mantém o "-" se o original era negativo: ele separa este número do anterior
+            return "-0" if m.group().startswith("-") else "0"
+        return t
     return NUM.sub(r, d)
 
 

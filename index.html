@@ -235,13 +235,13 @@ const $=id=>document.getElementById(id);
 // ---- aba Escrever: lógica pura
 const KANA={あ:'a',い:'i',う:'u',え:'e',お:'o',か:'ka',き:'ki',く:'ku',け:'ke',こ:'ko',さ:'sa',し:'shi',す:'su',せ:'se',そ:'so',た:'ta',ち:'chi',つ:'tsu',て:'te',と:'to',な:'na',に:'ni',ぬ:'nu',ね:'ne',の:'no',は:'ha',ひ:'hi',ふ:'fu',へ:'he',ほ:'ho',ま:'ma',み:'mi',む:'mu',め:'me',も:'mo',や:'ya',ゆ:'yu',よ:'yo',ら:'ra',り:'ri',る:'ru',れ:'re',ろ:'ro',わ:'wa',を:'o',ん:'n',が:'ga',ぎ:'gi',ぐ:'gu',げ:'ge',ご:'go',ざ:'za',じ:'ji',ず:'zu',ぜ:'ze',ぞ:'zo',だ:'da',ぢ:'ji',づ:'zu',で:'de',ど:'do',ば:'ba',び:'bi',ぶ:'bu',べ:'be',ぼ:'bo',ぱ:'pa',ぴ:'pi',ぷ:'pu',ぺ:'pe',ぽ:'po'};
 const KSMALL={ゃ:'a',ゅ:'u',ょ:'o'};
-function romaji(kana){let o='',dbl=false;
+function romaji(kana){kana=kana.replace(/[\u30A1-\u30F6]/g,c=>String.fromCharCode(c.charCodeAt(0)-0x60)).replace(/\./g,'');let o='',dbl=false;
   for(let i=0;i<kana.length;i++){const c=kana[i];
     if(c==='っ'){dbl=true;continue}
     if(c==='ー'){o+=o.slice(-1);continue}
     let r=KANA[c]||c;
     if(KSMALL[kana[i+1]]){const y=KSMALL[kana[i+1]];r=/(shi|chi|ji)$/.test(r)?r.slice(0,-1)+y:r.slice(0,-1)+'y'+y;i++}
-    if(dbl){r=r[0]+r;dbl=false}
+    if(dbl){r=r.startsWith('ch')?'t'+r:r[0]+r;dbl=false}
     o+=r}
   return o}
 function desafio(c,tipo){
@@ -558,7 +558,7 @@ function bindDrag(){
     if(flipped&&Math.abs(dx)>90){answer(dx>0)}else{d.classList.add('go');d.style.transform='';t.style.opacity=0}};
   d.addEventListener('pointerup',up);d.addEventListener('pointercancel',up);
 }
-addEventListener('keydown',e=>{if(!cur||!queue.length)return;
+addEventListener('keydown',e=>{if(WRITE||!cur||!queue.length)return;
   if(e.key===' '||e.key==='Enter'){e.preventDefault();flip()}
   else if(flipped&&e.key==='ArrowRight')answer(true);else if(flipped&&e.key==='ArrowLeft')answer(false)});
 
@@ -600,7 +600,7 @@ function renderWrite(m){
 function wDesfaz(){W.tr.pop();wDraw();wCount()}
 function wLimpa(){W.tr=[];wDraw();wCount()}
 async function wRevela(){
-  W.mostrou=true;wBotoes();const st=await loadStrokes();if(!W||!$('wmsg'))return;
+  W.mostrou=true;wBotoes();const w=W,k=cur.k;const st=await loadStrokes();if(W!==w||!w.mostrou||cur.k!==k||!$('wmsg'))return;
   const paths=st&&st[cur.k];const r=checaTracos(W.tr.length,paths?paths.length:cur.tr);
   const msg=$('wmsg');msg.textContent=r.msg+(st?(paths?'':' · Sem animação para este kanji'):' · Não consegui carregar os traços');msg.style.color=r.ok?'#1f9d55':'#d6453d';
   $('wq').hidden=true;
