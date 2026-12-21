@@ -11,6 +11,8 @@ Flashcards dos **2.136 kanjis de uso comum (jōyō)** para quem já sabe um pouc
 - **Tori, o passarinho:** mascote que comemora, cobra e faz piada. Tem sequência de dias com chama, meta diária de 20 cards e pontos.
 - **Aba Escrever:** a Hiromi vê o significado em português (ou a leitura em romaji com □ no lugar do kanji), escreve com o dedo ou a caneta, vê o kanji certo com os traços animados na ordem e diz se acertou. Dá para **Refazer**: a 1ª tentativa é a que conta na revisão.
 - **Pontilhado** (dentro de Escrever): mostra o kanji em pontinhos, com o começo de cada traço numerado, para treinar passando por cima. É treino: não conta como acerto nem erro.
+- **Continua de onde parou:** a escrita tem memória própria, separada da leitura. A sessão traz até 5 kanji de outros dias, depois os que ela nunca escreveu. Dá para **Pular**, e escolher traço **Fino** ou **Grosso**.
+- **Treino livre:** na lista do tema, tocar em um kanji abre a ficha dele, com treino só daquele, sem limite e sem mexer na revisão.
 - **Backup do progresso** em arquivo .json (salvar e restaurar) e botão para reportar card com erro.
 - **"Já domino essa parte"**, com opção de desfazer, para pular o que ela já conhece.
 - Layout para celular, tablet em pé e deitado.

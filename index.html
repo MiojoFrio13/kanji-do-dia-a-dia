@@ -213,10 +213,15 @@ main.writing{padding:10px 6px;justify-content:safe center}
 .wstatic{color:#23284a}
 .wr [hidden]{display:none}
 .wrow2{margin-top:8px}
-@media (max-width:699px){.wrow.solo{justify-content:center}.wrow.solo #wabox{display:none}.wrow.solo #wdraw{flex:0 1 min(100%,44vh)}}
+button.tile{font:inherit;cursor:pointer;min-width:0}.tile .wd{position:absolute;left:5px;bottom:3px;font-size:11px;line-height:1}
+.top3 button small{display:block;font-weight:500;font-size:12px;opacity:.85;margin-top:2px}
+.wr .pul{flex:0 0 32%}.wr .btn[disabled]{opacity:.35}
+.fic{display:flex;gap:16px;align-items:center}.fk{font-size:84px;line-height:1.05;font-weight:700;color:var(--blue)}.fic h3{font-size:20px}.mbox .fx{font-size:16px;color:#23284a}.mbox .mrow .btn{color:#23284a}.mbox .mrow .btn.show{color:#fff}
+@media (max-width:699px){.wrow.solo{justify-content:center}.wrow.solo #wabox{display:none}.wrow.solo #wdraw{flex:0 1 min(100%,40vh)}}
 .sec{margin-bottom:0}.sec+.grid{margin-top:8px}
 .foot .cr{width:100%;text-align:center;font-size:11px;color:#9aa6e8;margin-top:6px}
-.winfo{margin:8px 2px 0;font-size:13px;color:#6b72a8}
+.winfo{margin:6px 2px 0;font-size:13px;color:#6b72a8;display:flex;justify-content:space-between;align-items:center}
+.wpen{display:flex;border:1px solid #c9d0f5;border-radius:12px;overflow:hidden}.wpen button{min-height:44px;padding:0 12px;border:0;background:#fff;color:#4a5080;font-size:13px;font-weight:650;display:flex;align-items:center;gap:7px}.wpen button[aria-pressed=true]{background:#e3e8ff;color:#2a3fa8}.wpen i{width:16px;border-radius:9px;background:currentColor}
 .wmsg{min-height:20px;text-align:center;font-size:13.5px;margin-top:6px;font-weight:650}
 .wr .btns{width:100%;margin-top:8px;gap:8px}
 .wr .btn{min-height:48px;padding:10px 6px;font-size:15px}
@@ -231,6 +236,16 @@ let DATA=[];
 const INT=[1,2,4,8,16,32], SESSION=20;
 const KEY='kanji-srs-v1';
 let S={};try{S=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){}
+// memória da escrita, separada da leitura: E[k]={n: vezes, s: 't' treinou | 'ok' | 'no' | 'p' pulou, d: dia, u: ordem}
+const EKEY='kanji-escrita-v1',VOLTAM=5;
+let E={};try{E=JSON.parse(localStorage.getItem(EKEY)||'{}')}catch(e){}
+const saveE=()=>{try{localStorage.setItem(EKEY,JSON.stringify(E))}catch(e){}};
+function anota(k,s,conta){const e=E[k]||{n:0};if(conta)e.n++;if(!(s==='p'&&e.s))e.s=s;e.d=day();e.u=Date.now();E[k]=e;saveE()}
+const escreveu=k=>!!(E[k]&&E[k].n);
+/* fila do Escrever: até 5 de outros dias para rever, depois os nunca escritos, depois os mais antigos */
+function filaEscrita(){const L=DATA.filter(inDeck),hoje=day(),ant=(a,b)=>E[a.k].u-E[b.k].u,ja=L.filter(c=>E[c.k]).sort(ant);
+  const rever=ja.filter(c=>{const e=E[c.k];return e.d<hoje&&(e.s==='t'||e.s==='no'||e.s==='ok'&&S[c.k]&&S[c.k].due<=hoje)}).slice(0,VOLTAM);
+  return [...rever,...L.filter(c=>!E[c.k]),...ja.filter(c=>!rever.includes(c))].slice(0,SESSION)}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const day=(o=0)=>{const d=new Date();d.setDate(d.getDate()+o);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const $=id=>document.getElementById(id);
@@ -397,7 +412,7 @@ async function scheduleNotifs(){
 // ---- backup
 function modal(html){closeModal();const m=document.createElement('div');m.className='modal';m.id='modal';m.onclick=e=>{if(e.target===m)closeModal()};m.innerHTML='<div class="mbox">'+html+'</div>';document.body.appendChild(m)}
 function closeModal(){const m=$('modal');if(m)m.remove()}
-const exportText=()=>JSON.stringify({v:1,t:Date.now(),S,ST});
+const exportText=()=>JSON.stringify({v:1,t:Date.now(),S,ST,E});
 function openBackup(){
   const fl=ST.flags.length?`<p><b>Cards reportados:</b> <span class="jp">${ST.flags.join(' ')}</span></p>`:'';
   modal(`<h3>Backup do progresso</h3><p>Salve o arquivo e guarde onde quiser (Drive, WhatsApp, e-mail para você mesma). Para voltar, use <b>Restaurar</b> e escolha esse arquivo.</p>
@@ -424,7 +439,7 @@ function openRestore(){
 }
 function rsFile(i){const f=i.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{$('rs').value=r.result};r.readAsText(f)}
 function doRestore(){try{const o=JSON.parse($('rs').value.trim());if(o.v!==1||typeof o.S!=='object')throw 0;
-  S=o.S;ST=Object.assign({xp:0,streak:0,best:0,last:'',td:'',tn:0,goalDay:'',flags:[]},o.ST||{});save();saveST();closeModal();toast('festa','Progresso restaurado!');home()}
+  S=o.S;E=o.E||{};saveE();ST=Object.assign({xp:0,streak:0,best:0,last:'',td:'',tn:0,goalDay:'',flags:[]},o.ST||{});save();saveST();closeModal();toast('festa','Progresso restaurado!');home()}
   catch(e){$('rsmsg').textContent='Esse texto não parece um backup válido.'}}
 function domino(p,b){
   if(!b.dataset.s){b.dataset.s=1;const t=b.textContent;b.textContent='Toque de novo para confirmar';setTimeout(()=>{if(b.isConnected){delete b.dataset.s;b.textContent=t}},3000);return}
@@ -450,7 +465,7 @@ let WRITE=false,W=null;
 function home(){WRITE=false;MODE='home';DECK=null;PART=null;start()}
 function openTheme(t){WRITE=false;MODE='theme';DECK=t;PART=null;render()}
 function openDeck(t,p,w){WRITE=!!w;W=null;DECK=t;PART=p===undefined?null:p;MODE='dia';start()}
-function goBack(){if((MODE==='dia'||MODE==='all')&&DECK)openTheme(DECK);else home()}
+function goBack(){if(MODE==='solo'){const y=SY;clearTimeout(W&&W.timer);W=null;openTheme(DECK);$('main').scrollTop=y;return}if((MODE==='dia'||MODE==='all')&&DECK)openTheme(DECK);else home()}
 let queue,total,done,okc,noc,missed,flipped,cur;
 const errs=()=>DATA.filter(c=>S[c.k]&&S[c.k].err>0).sort((a,b)=>S[b.k].err-S[a.k].err);
 function setMode(m){WRITE=false;MODE=m;if(m==='err')DECK=null;start()}
@@ -459,17 +474,18 @@ function start(){
   if(MODE==='home'||MODE==='theme'){render();return}
   if(MODE==='all'){queue=DATA.filter(inDeck);total=queue.length;done=0;okc=0;noc=0;missed=new Set();render();return}
   if(MODE==='err'){queue=errs();total=queue.length;done=0;okc=0;noc=0;missed=new Set();render();return}
+  if(WRITE){queue=filaEscrita();total=queue.length;done=0;okc=0;noc=0;missed=new Set();render();return}
   const due=DATA.filter(c=>inDeck(c)&&S[c.k]&&S[c.k].due<=today);
   const fresh=DATA.filter(c=>inDeck(c)&&!S[c.k]);
   queue=due.concat(fresh).slice(0,SESSION);
   total=queue.length;done=0;okc=0;noc=0;missed=new Set();render();
 }
 function ticks(){$('ticks').innerHTML=Array.from({length:total},(_,i)=>`<i class="${i<done?'d':i==done?'c':''}"></i>`).join('')}
-function counters(){const h=MODE==='home'||MODE==='theme';document.querySelector('.bar').style.display=h?'none':'';$('back').style.display=h?'none':'';
+function counters(){const h=MODE==='home'||MODE==='theme'||MODE==='solo';document.querySelector('.bar').style.display=h?'none':'';$('back').style.display=h?'none':'';
   const dn=DECK?TH[DECK][0]+(PART!==null?' · Parte '+(PART+1):''):'';
   const nm=MODE==='err'?'Baralho de erros':MODE==='all'&&!DECK?'Tudo':DECK?dn:'Misto do dia';
   $('back').style.display=MODE==='home'?'none':'';$('bar').style.display=h?'none':'';
-  $('h1').textContent=MODE==='home'?'Kanji do Dia a Dia':MODE==='theme'?TH[DECK][0]:nm;$('crumb').textContent=MODE==='home'?'Kanji › Jōyō › 2.136 kanjis':'Kanji › Jōyō › '+(MODE==='all'&&DECK?dn+' › revisão completa':MODE==='theme'?dn:nm);$('n').textContent=Math.min(done+1,total);$('t').textContent=total;$('ok').textContent=okc;$('no').textContent=noc;ticks()}
+  $('h1').textContent=MODE==='home'?'Kanji do Dia a Dia':MODE==='theme'?TH[DECK][0]:MODE==='solo'?'Treino livre':nm;$('crumb').textContent=MODE==='home'?'Kanji › Jōyō › 2.136 kanjis':'Kanji › Jōyō › '+(MODE==='all'&&DECK?dn+' › revisão completa':MODE==='theme'?dn:nm);$('n').textContent=Math.min(done+1,total);$('t').textContent=total;$('ok').textContent=okc;$('no').textContent=noc;ticks()}
 function render(){
   const m=$('main');counters();updFl();$('bkb').style.display=(MODE==='home')?'':'none';flipped=false;m.classList.toggle('home',MODE==='home'||MODE==='theme');m.classList.toggle('writing',WRITE);
   if(MODE==='home')return renderHome(m);
@@ -479,6 +495,8 @@ function render(){
   if(!queue.length&&MODE==='err'){
     const left=errs().length;
     m.innerHTML=`<div class="end">${endHero()}<h2>${total?'Baralho concluído!':'Nenhum erro ainda'}</h2><p>${total?okc+' acertos · '+noc+' erros':'Tudo que você marcar como Revisar vai parar aqui.'}</p>${left?`<p>Ainda restam ${left} no baralho.</p><button class="btn show" onclick="start()">Refazer baralho de erros</button>`:''}${left?'':endBtns()}<button class="btn no" style="background:#fff" onclick="home()">Voltar aos baralhos</button></div>`;return}
+  if(!queue.length&&WRITE){const L=DATA.filter(inDeck),n=L.filter(c=>escreveu(c.k)).length;
+    m.innerHTML=`<div class="end">${endHero()}<h2>Sessão de escrita concluída!</h2><p>${okc} acertos · ${noc} para revisar</p><p>Você já treinou ${n} de ${L.length} kanji${DECK?' deste tema':''}.</p><button class="btn show" onclick="start()">${n<L.length?'Continuar com os próximos':'Treinar os mais antigos'}</button><button class="link" onclick="goBack()">‹ Voltar</button></div>`;return}
   if(!queue.length){
     const left=DATA.filter(c=>inDeck(c)&&!S[c.k]).length;
     const nextDue=DATA.filter(c=>inDeck(c)&&S[c.k]).map(c=>S[c.k].due).sort()[0];
@@ -523,13 +541,13 @@ function renderTheme(m){
     const act=dom>0?`<button class="dom undo" onclick="undoDomino(${p})">↩ Desfazer "já domino" (${dom} kanji${dom>1?'s':''})</button>`:(seen<P.length?`<button class="dom" onclick="domino(${p},this)">Já domino essa parte</button>`:'');
     return `<div class="partwrap"><button class="part${full?' done':''}" onclick="openDeck('${DECK}',${p})"><div class="pg">${P.slice(0,12).map(c=>`<span>${c.k}</span>`).join('')}</div><div class="pt"><b>Parte ${p+1}</b>${full?'<span class="tag">dominada</span>':''}${due?`<span class="badge" style="position:static;margin-left:8px">${due}</span>`:''}<small>${seen} de ${P.length} vistos</small><div class="pb"><i style="width:${seen/P.length*100}%"></i></div></div></button>${act}</div>`}).join('');
   const today2=day();
-  const tiles=L.map(c=>{const st=S[c.k];const cls=!st?'':st.err>0?'err':st.due<=today2?'due':st.box>=2?'ok':'';return `<div class="tile ${cls}"><div class="k">${c.k}</div><div class="m">${c.pt.split(/[;,]/)[0]}</div></div>`}).join('');
-  m.innerHTML=`<div class="top3"><button class="pri" onclick="openDeck('${DECK}')">Misto do tema (${L.length})</button><button onclick="openWrite('${DECK}')">✍ Escrever este tema</button></div><div class="plist">${parts}</div>
-  <div class="refh"><span>Todos os kanjis deste tema</span><span class="leg"><small><i style="background:#fff;border-color:#9aa3c9"></i>novo</small><small><i style="background:#ffb627;border-color:#c98300"></i>↻ revisar hoje</small><small><i style="background:#d63a34;border-color:#9f241f"></i>✕ errou</small><small><i style="background:#1f9d55;border-color:#14753f"></i>✓ aprendendo bem</small></span></div><div class="tiles">${tiles}</div>`;
+  const tiles=L.map(c=>{const st=S[c.k];const cls=!st?'':st.err>0?'err':st.due<=today2?'due':st.box>=2?'ok':'';return `<button class="tile ${cls}" onclick="ficha('${c.k}')"><div class="k">${c.k}</div><div class="m">${c.pt.split(/[;,]/)[0]}</div>${escreveu(c.k)?'<span class="wd" title="já treinou a escrita">✍</span>':''}</button>`}).join('');
+  m.innerHTML=`<div class="top3"><button class="pri" onclick="openDeck('${DECK}')">Misto do tema (${L.length})</button><button onclick="openWrite('${DECK}')">✍ Escrever este tema<small>${L.filter(c=>escreveu(c.k)).length} de ${L.length} treinados</small></button></div><div class="plist">${parts}</div>
+  <div class="refh"><span>Todos os kanjis deste tema<small style="display:block;margin-top:2px">Toque em um para ver e treinar só ele</small></span><span class="leg"><small><i style="background:#fff;border-color:#9aa3c9"></i>novo</small><small><i style="background:#ffb627;border-color:#c98300"></i>↻ revisar hoje</small><small><i style="background:#d63a34;border-color:#9f241f"></i>✕ errou</small><small><i style="background:#1f9d55;border-color:#14753f"></i>✓ aprendendo bem</small></span></div><div class="tiles">${tiles}</div>`;
 }
 function endBtns(){const e=errs().length;
   return (e&&MODE!=='err'?`<button class="btn no" style="background:#fff" onclick="setMode('err')">↺ Revisar os que errei (${e})</button>`:'')+(MODE!=='all'?`<button class="btn" style="border-color:#4a67ff;color:#3a57d6" onclick="setMode('all')">Revisar tudo de novo</button>`:`<button class="btn show" onclick="start()">Revisar tudo de novo</button>`)}
-function resetAll(b){if(!b.dataset.s){b.dataset.s=1;b.textContent='Toque de novo para apagar tudo';return}S={};save();ST={xp:0,streak:0,best:0,last:'',td:'',tn:0,goalDay:'',flags:[]};saveST();home()}
+function resetAll(b){if(!b.dataset.s){b.dataset.s=1;b.textContent='Toque de novo para apagar tudo';return}S={};save();E={};saveE();ST={xp:0,streak:0,best:0,last:'',td:'',tn:0,goalDay:'',flags:[]};saveST();home()}
 function controls(){
   $('ctl').innerHTML=flipped?`<div class="btns"><button class="btn no" onclick="answer(false)">↺ Revisar</button><button class="btn ok" onclick="answer(true)">✓ Já sei</button></div><div class="hint" style="text-align:center">Arraste o card para o lado ou use os botões</div><div style="text-align:center"><button class="link" onclick="report()">⚑ Reportar erro neste card</button></div>`
    :`<div class="btns"><button class="btn show" onclick="flip()">Ver resposta</button></div><div class="hint" style="text-align:center">Toque na carta para virar</div>`;
@@ -577,12 +595,16 @@ function loadStrokes(){
   if(!STRP)STRP=fetch('strokes.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>(STROKES=j)).catch(()=>{STRP=null;return null});
   return STRP}
 function openWrite(t){openDeck(t,undefined,true);loadStrokes()}
+// espessura do traço, escolhida por ela
+let FINO=false;try{FINO=localStorage.getItem('kanji-traco')==='fino'}catch(e){}
+function wTraco(f){FINO=f;try{localStorage.setItem('kanji-traco',f?'fino':'grosso')}catch(e){}wPena();wDraw()}
+function wPena(){$('wpen').innerHTML=[[true,'Fino',2],[false,'Grosso',6]].map(([f,n,h])=>`<button aria-pressed="${FINO===f}" onclick="wTraco(${f})"><i style="height:${h}px"></i>${n}</button>`).join('')}
 function wCtx(){return $('wcv').getContext('2d')}
 // Pontilhado: o kanji em pontinhos no quadro, com o começo de cada traço numerado (treino, não vale nota)
 let GUIA=false;try{GUIA=localStorage.getItem('kanji-guia')==='1'}catch(e){}
-const guiaOn=()=>GUIA&&!W.sem;
-function wGuia(){GUIA=!guiaOn();W.sem=false;try{localStorage.setItem('kanji-guia',GUIA?'1':'0')}catch(e){}W.tr=[];wBotoes();wDraw();wCount()}
-function wSemGuia(){clearTimeout(W.timer);W.sem=true;W.treino=false;W.mostrou=false;W.tr=[];render()}
+const guiaOn=()=>MODE==='solo'?!W.sem:GUIA&&!W.sem;
+function wGuia(){if(MODE==='solo')W.sem=!W.sem;else{GUIA=!guiaOn();W.sem=false;try{localStorage.setItem('kanji-guia',GUIA?'1':'0')}catch(e){}}W.tr=[];wBotoes();wDraw();wCount()}
+function wSemGuia(){clearTimeout(W.timer);W.sem=MODE!=='solo'||!W.sem;W.treino=false;W.mostrou=false;W.tr=[];render()}
 // onde escrever o número de cada traço: perto do começo dele, sem cair em cima de outro número
 function lugares(ps){const L=[];ps.forEach(d=>{const m=d.match(/^[Mm]\s*(-?[\d.]+)[\s,]*(-?[\d.]+)/);const px=+m[1],py=+m[2];
   const op=[[-5,-4],[-6,4],[4,-6],[5,5],[-11,0],[0,-10],[10,-2],[0,10],[-12,8],[12,8],[-12,-9],[12,-9]].map(([a,b])=>[Math.min(103,Math.max(6,px+a)),Math.min(104,Math.max(5,py+b))]);
@@ -598,7 +620,7 @@ function wFit(){const cv=$('wcv');if(!cv)return;const b=cv.getBoundingClientRect
 function wDraw(){const cv=$('wcv');if(!cv||!W)return;const x=cv.getContext('2d'),w=cv.width,h=cv.height;x.clearRect(0,0,w,h);
   x.strokeStyle='#e3e6fa';x.lineWidth=Math.max(1,w/200);x.setLineDash([w/40,w/40]);x.beginPath();x.moveTo(w/2,0);x.lineTo(w/2,h);x.moveTo(0,h/2);x.lineTo(w,h/2);x.stroke();x.setLineDash([]);
   const gl=$('wgl');if(gl)gl.textContent=guiaOn()?'passe por cima':'escreva aqui';const so=guiaOn()&&!W.mostrou;if($('wrow').classList.toggle('solo',so)!==W.solo){W.solo=so;return wFit()}if(guiaOn())wPontos(x,w);
-  x.strokeStyle='#23284a';x.lineCap='round';x.lineJoin='round';x.lineWidth=w/20;
+  x.strokeStyle='#23284a';x.lineCap='round';x.lineJoin='round';x.lineWidth=FINO?w/42:w/20;
   (W.live?W.tr.concat([W.live]):W.tr).forEach(s=>{if(!s.length)return;x.beginPath();x.moveTo(s[0][0]*w,s[0][1]*h);if(s.length===1)x.lineTo(s[0][0]*w+.1,s[0][1]*h);
     for(let i=1;i<s.length;i++){const a=s[i-1],m=[(a[0]+s[i][0])/2,(a[1]+s[i][1])/2];x.quadraticCurveTo(a[0]*w,a[1]*h,m[0]*w,m[1]*h)}const z=s[s.length-1];x.lineTo(z[0]*w,z[1]*h);x.stroke()})}
 function wCount(){const e=$('wcnt');if(e)e.textContent='Traços: '+W.tr.length}
@@ -609,24 +631,24 @@ function wBind(){const cv=$('wcv');
   const fim=e=>{if(e.pointerId!==W.pid)return;W.pid=null;if(W.live){W.tr.push(W.live);W.live=null}wDraw();wCount()};
   cv.addEventListener('pointerup',fim);cv.addEventListener('pointercancel',fim)}
 function wBotoes(){const b=$('wbtns');
-  if(!W.mostrou)b.innerHTML=`<div class="btns"><button class="btn" onclick="wDesfaz()">Desfazer</button><button class="btn" onclick="wLimpa()">Limpar</button><button class="btn show" onclick="wRevela()">Ver resposta</button></div><div class="btns"><button class="btn wgb" aria-pressed="${guiaOn()}" onclick="wGuia()">✏️ Pontilhado: ${guiaOn()?'ligado':'desligado'}</button></div>`;
-  else if(W.treino)b.innerHTML=`<div class="btns"><button class="btn" onclick="wAnima()">▶ Rever traços</button><button class="btn" onclick="wRefaz()">Repetir</button></div><div class="btns"><button class="btn show" onclick="wSemGuia()">Agora sem pontilhado</button><button class="btn" onclick="proximoSemNota()">Próximo</button></div>`;
+  if(!W.mostrou)b.innerHTML=`<div class="btns"><button class="btn" onclick="wDesfaz()">Desfazer</button><button class="btn" onclick="wLimpa()">Limpar</button><button class="btn show" onclick="wRevela()">Ver resposta</button></div><div class="btns"><button class="btn wgb" aria-pressed="${guiaOn()}" onclick="wGuia()">✏️ Pontilhado: ${guiaOn()?'ligado':'desligado'}</button>${MODE==='solo'?'':'<button class="btn wgb pul" onclick="wPula()">Pular ›</button>'}</div>`+wViz();
+  else if(W.treino)b.innerHTML=`<div class="btns"><button class="btn" onclick="wAnima()">▶ Rever traços</button><button class="btn" onclick="wRefaz()">Repetir</button></div><div class="btns"><button class="btn show" onclick="wSemGuia()">Agora ${guiaOn()?'sem':'com'} pontilhado</button>${MODE==='solo'?'':'<button class="btn" onclick="proximoSemNota()">Próximo</button>'}</div>`+wViz();
   else b.innerHTML=`<div class="btns"><button class="btn" onclick="wAnima()">▶ Rever traços</button><button class="btn" onclick="wRefaz()">Refazer</button></div>`+
     (W.tent===1?`<div class="btns"><button class="btn no" onclick="wNota(false)">Errei</button><button class="btn ok" onclick="wNota(true)">Acertei</button></div>`
       :`<div class="btns"><button class="btn show" onclick="proximoSemNota()">Próximo</button></div>`)}
 function renderWrite(m){
   if(!W||W.k!==cur.k)W={k:cur.k,tent:1,tr:[],live:null,pid:null,mostrou:false,timer:0};
-  clearTimeout(W.timer);const d=desafio(cur,DATA.indexOf(cur)%2);
-  m.innerHTML=`<div class="wr"><div class="wprompt"><div class="wbig">${d.titulo}</div><div class="wsub">${d.sub}${W.tent>1?' · tentativa '+W.tent:''}</div></div>
+  clearTimeout(W.timer);const d=desafio(cur,MODE==='solo'?0:DATA.indexOf(cur)%2);
+  m.innerHTML=`<div class="wr"><div class="wprompt"><div class="wbig">${d.titulo}</div><div class="wsub">${MODE==='solo'?'Treine quantas vezes quiser':d.sub}${W.tent>1?' · tentativa '+W.tent:''}</div></div>
    <div class="wrow" id="wrow"><div class="wbox" id="wdraw"><span class="wlbl" id="wgl">escreva aqui</span><canvas id="wcv"></canvas></div>
    <div class="wbox" id="wabox"><span class="wlbl">resposta</span><div class="wq" id="wq">?</div><svg id="wans" viewBox="0 0 109 109"></svg><div class="wstatic jp" id="wtxt" hidden></div></div></div>
-   <div class="winfo" id="wcnt"></div><div class="wmsg" id="wmsg"></div><div id="wbtns"></div></div>`;
-  wBotoes();wBind();wFit();wCount();
+   <div class="winfo"><span id="wcnt"></span><span class="wpen" id="wpen" role="group" aria-label="Espessura do traço"></span></div><div class="wmsg" id="wmsg"></div><div id="wbtns"></div></div>`;
+  wBotoes();wPena();wBind();wFit();wCount();
   if(W.mostrou)wRevela()}
 function wDesfaz(){W.tr.pop();wDraw();wCount()}
 function wLimpa(){W.tr=[];wDraw();wCount()}
 async function wRevela(){
-  W.mostrou=true;W.treino=guiaOn();wBotoes();wDraw();const w=W,k=cur.k;const st=await loadStrokes();if(W!==w||!w.mostrou||cur.k!==k||!$('wmsg'))return;
+  W.treino=MODE==='solo'||guiaOn();if(!W.mostrou)anota(cur.k,W.treino||W.tent>1?(E[cur.k]&&E[cur.k].s!=='p'?E[cur.k].s:'t'):'t',true);W.mostrou=true;wBotoes();wDraw();const w=W,k=cur.k;const st=await loadStrokes();if(W!==w||!w.mostrou||cur.k!==k||!$('wmsg'))return;
   const paths=st&&st[cur.k];const r=checaTracos(W.tr.length,paths?paths.length:cur.tr);
   const msg=$('wmsg');msg.textContent=r.msg+(st?(paths?'':' · Sem animação para este kanji'):' · Não consegui carregar os traços');msg.style.color=r.ok?'#1f9d55':'#d6453d';
   $('wq').hidden=true;
@@ -642,9 +664,19 @@ function registraPrimeiroErro(c){
   if(MODE==='dia'){const st=S[c.k]||{box:0};delete st.dom;missed.add(c.k);st.err=(st.err||0)+1;st.box=0;st.due=day(1);S[c.k]=st;save()}
   else if(MODE==='err'){const st=S[c.k]||{box:0};st.err=(st.err||0)+1;S[c.k]=st;save()}
   noc++;const h=bump(false);feedback(false,h);if(h==='streak')scheduleNotifs()}
-function wRefaz(){if(!W.treino){if(W.tent===1)registraPrimeiroErro(cur);W.tent++}W.treino=false;W.tr=[];W.live=null;W.pid=null;W.mostrou=false;render()}
-function wNota(ok){clearTimeout(W.timer);W=null;commit(ok)}
+function wRefaz(){if(!W.treino){if(W.tent===1){registraPrimeiroErro(cur);anota(cur.k,'no')}W.tent++}W.treino=false;W.tr=[];W.live=null;W.pid=null;W.mostrou=false;render()}
+function wNota(ok){clearTimeout(W.timer);W=null;anota(cur.k,ok&&!missed.has(cur.k)?'ok':'no');commit(ok)}
 function proximoSemNota(){clearTimeout(W.timer);W=null;queue.shift();done++;render()}
+function wPula(){anota(cur.k,'p');proximoSemNota()}
+// ---- ficha do kanji e treino livre de um só (não mexe na revisão)
+let SY=0;
+function ficha(k){const c=DATA.find(x=>x.k===k),e=E[k],j=a=>a.length?a.join('、'):'—';
+  modal(`<div class="fic"><div class="fk jp">${k}</div><div><h3>${c.pt}</h3><p class="jp"><b>ON</b> ${j(c.on)}</p><p class="jp"><b>KUN</b> ${j(c.kun)}</p></div></div>
+  <p class="fx jp"><b>${c.ex[0]}</b> ${c.ex[1]} · ${c.ex[2]}</p><p>${e&&e.n?`Escrita: treinou ${e.n} ${e.n>1?'vezes':'vez'}.`:'Você ainda não treinou a escrita deste.'}</p>
+  <div class="mrow"><button class="btn show" onclick="treinaSo('${k}')">✍ Treinar a escrita</button><button class="btn" onclick="closeModal()">Fechar</button></div>`)}
+function treinaSo(k){if(MODE==='theme')SY=$('main').scrollTop;clearTimeout(W&&W.timer);closeModal();loadStrokes();MODE='solo';WRITE=true;W=null;queue=[DATA.find(c=>c.k===k)];total=1;done=0;okc=0;noc=0;missed=new Set();render()}
+function wViz(){if(MODE!=='solo')return'';const L=DATA.filter(inDeck),i=L.indexOf(cur),b=(c,t)=>c?`<button class="btn wgb" onclick="treinaSo('${c.k}')">${t}</button>`:'<button class="btn wgb" disabled>·</button>';
+  return `<div class="btns">${b(L[i-1],'‹ '+(L[i-1]||{}).k)}${b(L[i+1],(L[i+1]||{}).k+' ›')}</div>`}
 addEventListener('resize',()=>{if(WRITE&&$('wcv'))wFit()});
 fetch('kanji.json').then(x=>x.json()).then(d=>{DATA=d;prep();start();scheduleNotifs()}).catch(e=>{$('main').textContent='Não consegui carregar os kanjis.'});
 </script></body></html>
