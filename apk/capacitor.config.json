@@ -1,0 +1,6 @@
+{
+  "appId": "com.junji.kanjidodia",
+  "appName": "Kanji do Dia a Dia",
+  "webDir": "www",
+  "android": { "backgroundColor": "#101114" }
+}

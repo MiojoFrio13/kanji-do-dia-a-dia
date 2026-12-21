@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Kanji do Dia a Dia</title>
+<meta name="claude:search" content="Flashcards de kanji em português: vê o kanji, vira o card para ver significado, leituras e uma palavra de exemplo, e arrasta para o lado para marcar Já sei ou Revisar. Revisão espaçada diária com os 2.136 kanjis jōyō divididos em baralhos por tema (saúde, educação, natureza etc.). Visual azul com losangos, parecido com apps de estudo.">
+<style>
+:root{--bg:#101114;--blue:#3a57d6;--ink:#15171c;--mut:#6b7080;--ok:#1f9d55;--no:#e0554f}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:#fff;display:flex;flex-direction:column;overflow:hidden}
+header{position:relative;padding:14px 18px 10px;border-bottom:1px solid #262833}
+.crumb{font-size:12.5px;color:#8a8f9e;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+h1{font-size:20px;margin:4px 0 0;font-weight:650}
+.bar{display:flex;align-items:center;gap:12px;padding:10px 18px;border-bottom:1px solid #262833}
+.pos{font-size:17px;white-space:nowrap}.pos b{font-size:22px}.pos span{color:#8a8f9e}
+.ticks{flex:1;height:14px;display:flex;gap:2px;align-items:center;overflow:hidden}
+.ticks i{flex:1;max-width:5px;height:12px;background:#4a4f5e;border-radius:1px}
+.ticks i.d{background:#7c93ff}.ticks i.c{background:var(--blue);height:16px}
+.chip{border-radius:8px;padding:6px 10px;font-weight:600;font-size:14px}
+.chip.ok{background:#d9f3e2;color:#16743f}.chip.no{background:#fde0de;color:#b83a34}
+main{flex:1;min-height:0;overflow-y:auto;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;
+background:linear-gradient(180deg,rgba(16,17,20,0) 40%,rgba(16,17,20,.92) 100%),
+url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Crect width='120' height='120' fill='%233352cf'/%3E%3Cpath d='M60 0 120 60 60 120 0 60Z' fill='%23425fd9'/%3E%3C/svg%3E");background-size:auto,120px 120px;padding:16px}
+.stage{width:min(90vw,410px);aspect-ratio:5/7;max-height:66vh;position:relative;perspective:1200px;touch-action:none}
+.stage:before,.stage:after{content:"";position:absolute;inset:0;border-radius:26px;border:1px solid #6f86f0;background:#2a3fa8;opacity:.55}
+.stage:before{transform:rotate(-1.6deg) translateY(4px)}.stage:after{transform:rotate(1.2deg) translateY(8px);opacity:.35}
+.drag{position:absolute;inset:0;z-index:2;cursor:grab;transition:transform .25s ease,opacity .25s}
+.drag.go{transition:transform .3s ease,opacity .3s}
+.flip{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .45s cubic-bezier(.3,.8,.3,1)}
+.flip.on{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;background:#fff;border-radius:26px;color:var(--ink);backface-visibility:hidden;-webkit-backface-visibility:hidden;
+box-shadow:0 18px 40px rgba(0,0,0,.35);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:34px 22px;text-align:center;overflow:hidden}
+.face:before{content:"";position:absolute;inset:12px;border:1px solid #c9d0f5;border-radius:16px;pointer-events:none}
+.face.back{transform:rotateY(180deg)}
+.idx{position:absolute;top:26px;left:30px;font-weight:700;color:var(--blue);font-size:22px}
+.idx2{position:absolute;bottom:26px;right:30px;font-weight:700;color:var(--blue);font-size:22px;transform:rotate(180deg)}
+.lab{font-size:13px;letter-spacing:.2em;color:#80869a;font-weight:600;margin-bottom:10px}
+.kanji{font-family:"Hiragino Sans","Noto Sans CJK JP","Noto Sans JP","Yu Gothic","Meiryo","IPAexGothic",sans-serif;font-size:min(52vw,230px);line-height:1.05;font-weight:500}
+.mean{font-size:clamp(28px,8vw,38px);font-weight:700;margin:2px 0 16px;line-height:1.2}
+.row{font-size:clamp(17px,5vw,22px);color:#444a5c;margin:4px 0}.row b{color:#80869a;font-weight:600;font-size:13px;letter-spacing:.12em;margin-right:6px}
+.jp{font-family:"Hiragino Sans","Noto Sans CJK JP","Noto Sans JP","Yu Gothic","Meiryo",sans-serif}
+.sep{width:90px;height:1px;background:#e1e4f0;margin:16px 0}
+.ex{font-size:clamp(38px,12vw,54px);font-weight:600}.exr{font-size:clamp(18px,5.4vw,24px);color:var(--blue);margin-top:2px}.ext{font-size:clamp(17px,5vw,21px);color:#555b6e;margin-top:3px}
+.tint{position:absolute;inset:0;border-radius:26px;pointer-events:none;opacity:0;z-index:5}
+.hint{margin-top:22px;font-size:13px;color:#aab3e8}
+.btns{display:flex;gap:14px;width:min(90vw,410px);margin-top:22px}
+button{font:inherit;cursor:pointer}
+.btn{flex:1;padding:15px 10px;border-radius:12px;background:#fff;font-weight:650;font-size:16.5px;border:2px solid}
+.btn.no{border-color:#ef8a85;color:#555}.btn.ok{border-color:#6fcf97;color:#555}
+.btn.show{background:#4a67ff;color:#fff;border-color:#4a67ff}
+.btn:active{transform:scale(.97)}
+.end{background:#fff;color:var(--ink);border-radius:26px;padding:34px 24px;width:min(86vw,380px);text-align:center;box-shadow:0 18px 40px rgba(0,0,0,.35)}
+.end h2{margin:0 0 6px;font-size:24px}.end p{color:#555b6e;margin:6px 0}
+.end .btn{width:100%;margin-top:12px;flex:none}
+.bkb{position:absolute;right:14px;top:12px;margin:0!important}
+.navback{background:#1a1c24;border:1px solid #333747;color:#cfd3e6;border-radius:10px;padding:7px 12px;font-weight:600;font-size:14px;margin-top:8px}
+main{justify-content:safe center}
+main.home{justify-content:flex-start;padding:16px 14px 30px}
+.top3{display:flex;gap:8px;width:100%;max-width:520px}.top3 button{flex:1;padding:13px 6px;border-radius:12px;font-weight:650;font-size:15px;border:2px solid #fff3;background:#ffffff1f;color:#fff}.top3 button.pri{background:#fff;color:#2a3fa8;border-color:#fff}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;width:100%;max-width:520px;margin-top:14px}
+.deck{background:#fff;color:var(--ink);border-radius:20px;padding:14px;text-align:left;border:0;box-shadow:0 8px 20px rgba(0,0,0,.25);position:relative}
+.deck .g{font-family:"Hiragino Sans","Noto Sans CJK JP","Noto Sans JP","Yu Gothic","Meiryo",sans-serif;font-weight:800;font-size:40px;color:var(--blue);line-height:1}
+.deck h3{margin:8px 0 2px;font-size:16px}.deck small{color:#6b7080;font-size:13px}
+.pb{height:6px;background:#e4e7f5;border-radius:4px;margin-top:10px;overflow:hidden}.pb i{display:block;height:100%;background:var(--blue)}
+.badge{position:absolute;top:12px;right:12px;background:#4a67ff;color:#fff;border-radius:10px;padding:2px 8px;font-size:12px;font-weight:700}
+.seg{display:flex;gap:6px;margin-top:10px}.seg button{flex:1;padding:9px 6px;border-radius:10px;border:1px solid #333747;background:#1a1c24;color:#aab0c4;font-weight:600;font-size:14px}.seg button.on{background:#4a67ff;border-color:#4a67ff;color:#fff}
+.plist{display:flex;flex-direction:column;gap:10px;width:100%;max-width:520px;margin-top:14px}
+.part{display:flex;align-items:center;gap:14px;background:#fff;color:var(--ink);border:0;border-radius:18px;padding:12px 14px;text-align:left;box-shadow:0 8px 20px rgba(0,0,0,.25);width:100%;position:relative}
+.part .pg{display:grid;grid-template-columns:repeat(4,1fr);gap:2px 0;width:52%;max-width:230px;flex:none}
+.part .pg span{font-family:"Hiragino Sans","Noto Sans CJK JP","Noto Sans JP","Yu Gothic","Meiryo",sans-serif;font-weight:700;font-size:clamp(21px,6vw,28px);line-height:1.2;color:var(--blue);text-align:center}
+.part .pt{flex:1;min-width:0}.part b{font-size:17px}.part small{display:block;color:#6b7080;font-size:13px;margin-top:2px}
+.part.done{background:linear-gradient(135deg,#fff 60%,#e3f7ea)}
+.tag{display:inline-block;margin-left:8px;background:#d9f3e2;color:#16743f;border-radius:8px;padding:2px 8px;font-size:12px;font-weight:700;vertical-align:2px}
+.dom.undo{border-style:solid;background:#ffffff1f;color:#fff}
+.tundo{background:#3a57d6;color:#fff;border:0;border-radius:10px;padding:6px 12px;font-weight:700;font-size:14px;margin-left:6px}
+.link{background:none;border:0;color:#80869a;font-size:13px;margin-top:14px;text-decoration:underline}
+
+.bird{display:block;animation:bob 2.6s ease-in-out infinite;transform-origin:50% 90%}
+.bird.hop{animation:hop .7s ease-in-out infinite}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+@keyframes hop{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-10px) rotate(3deg)}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.hero{display:flex;gap:10px;align-items:center;width:100%;max-width:520px}
+.bubble{position:relative;background:#fff;color:#15171c;border-radius:16px;padding:11px 14px;font-size:15.5px;line-height:1.3;flex:1;box-shadow:0 6px 16px rgba(0,0,0,.25)}
+.bubble:before{content:"";position:absolute;left:-8px;top:50%;margin-top:-8px;border:8px solid transparent;border-left:0;border-right-color:#fff}
+.stats{display:flex;gap:8px;width:100%;max-width:520px;margin:12px 0 4px}
+.st{flex:1;background:#ffffff1f;border:1px solid #fff3;border-radius:14px;padding:8px 10px;text-align:center;font-weight:650;font-size:15px}
+.st small{display:block;font-weight:500;font-size:11.5px;color:#d5dcff;margin-top:1px}
+.goal{width:100%;max-width:520px;margin:6px 0 14px}.goal .pb{background:#ffffff33;height:10px;margin-top:6px}.goal .pb i{background:#ffd23c}
+.goal div.t{display:flex;justify-content:space-between;font-size:13px;color:#e4e9ff}
+.foot{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:16px}
+.foot .link{margin:0;color:#cfd8ff}
+.toast{position:fixed;left:50%;top:10px;transform:translateX(-50%) translateY(-120%);z-index:60;background:#fff;color:#15171c;border-radius:18px;padding:8px 14px 8px 8px;display:flex;align-items:center;gap:8px;max-width:92vw;box-shadow:0 10px 30px rgba(0,0,0,.4);font-size:14.5px;font-weight:600;transition:transform .3s}
+.toast svg{flex:none}.toast.on{transform:translateX(-50%) translateY(0)}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:70;display:flex;align-items:center;justify-content:center;padding:16px}
+.mbox{background:#fff;color:#15171c;border-radius:22px;padding:20px;width:min(94vw,480px);max-height:90vh;overflow:auto}
+.mbox h3{margin:0 0 6px}.mbox p{color:#555b6e;font-size:14px;margin:6px 0}
+.mbox textarea{width:100%;border:1px solid #c9d0f5;border-radius:12px;padding:10px;font:12px monospace;resize:vertical}
+.mrow{display:flex;gap:8px;margin-top:10px}.mrow .btn{padding:12px 8px;font-size:15px}
+.partwrap{display:flex;flex-direction:column}
+.dom{margin-top:6px;background:none;border:1px dashed #ffffff99;color:#fff;border-radius:10px;padding:7px;font-size:13px;width:100%}
+.endhero{display:flex;justify-content:center;margin-bottom:6px}
+
+.streak{flex:none;width:100%;max-width:520px;margin:10px 0 2px;background:#fff;color:#15171c;border-radius:20px;padding:10px 12px 9px;box-shadow:0 10px 24px rgba(0,0,0,.28);position:relative;overflow:hidden}
+.streak.on{background:linear-gradient(135deg,#fff 55%,#fff1dc)}
+.sk-top{display:flex;align-items:center;gap:12px}
+.sk-flame{position:relative;width:50px;height:62px;flex:none;display:flex;align-items:center;justify-content:center}
+.sk-flame .num{position:absolute;bottom:6px;left:0;right:0;text-align:center;font-weight:800;font-size:18px;color:#fff;text-shadow:0 2px 0 rgba(160,60,0,.45);line-height:1}
+.streak.off .sk-flame .num,.streak.risk .sk-flame .num{color:#fff;text-shadow:none}
+.sk-txt{flex:1;min-width:0}.sk-txt b{display:block;font-size:17px;line-height:1.15}
+.sk-txt span{display:block;color:#555b6e;font-size:13px;margin-top:2px;line-height:1.3}
+.sk-side{display:flex;flex-direction:column;gap:5px;align-items:flex-end;flex:none}
+.sk-pill{background:#eef1ff;color:#3a57d6;border-radius:10px;padding:4px 9px;font-weight:700;font-size:13px;white-space:nowrap}
+.week{display:flex;justify-content:space-between;margin-top:8px;padding-top:8px;border-top:1px solid #e6e9f7}
+.wd{display:flex;flex-direction:column;align-items:center;gap:3px;flex:1;font-size:11.5px;font-weight:650;color:#80869a}
+.wd .c{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;border:2px solid #d8def5;background:#f6f8ff}
+.wd.full .c{border-color:transparent;background:#fff1dc}
+.wd.half .c{border-color:#ffb066;background:#fff}
+.wd.half .c i{width:9px;height:9px;border-radius:50%;background:#ffb066}
+.wd.today .c{border-style:dashed;border-color:#3a57d6}
+.wd.today.full .c{border-style:solid;border-color:#ff8a1f}
+.wd.today{color:#3a57d6}
+.fl-wrap{display:block;transform-origin:50% 100%}
+.flame-on .sk-flame .fl-wrap,.pop .flame-on .fl-wrap,.big.flame-on .fl-wrap{animation:flick 1.3s ease-in-out infinite}
+.flame-risk .sk-flame .fl-wrap{animation:pulse 1.8s ease-in-out infinite}
+@keyframes flick{0%,100%{transform:scale(1,1) rotate(0)}25%{transform:scale(.97,1.05) rotate(-2deg)}50%{transform:scale(1.03,.97) rotate(1.5deg)}75%{transform:scale(.98,1.04) rotate(-1deg)}}
+@keyframes pulse{0%,100%{opacity:.55;transform:scale(1)}50%{opacity:.85;transform:scale(1.04)}}
+.chip.fl{background:#ffffff26;color:#fff;display:flex;align-items:center;gap:4px;padding:3px 9px 3px 6px}
+.chip.fl.lit{background:#fff1dc;color:#b34700}
+.pop{position:fixed;inset:0;z-index:80;background:rgba(10,14,40,.72);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:20px;text-align:center;animation:fadein .25s}
+.pop .big{position:relative;width:190px;height:230px;display:flex;align-items:center;justify-content:center;animation:popin .6s cubic-bezier(.2,1.4,.4,1)}
+.pop .big .num{position:absolute;bottom:34px;left:0;right:0;font-size:64px;font-weight:800;color:#fff;text-shadow:0 4px 0 rgba(160,60,0,.5);line-height:1}
+.pop h2{margin:4px 0 0;font-size:26px}.pop p{margin:0;color:#d5dcff;font-size:16px;max-width:300px}
+.pop .btn{margin-top:14px;width:min(70vw,260px);flex:none;background:#ff8a1f;border-color:#ff8a1f;color:#fff}
+.spark{position:absolute;width:8px;height:8px;border-radius:50%;background:#ffd23c;animation:rise 1.6s ease-out infinite}
+@keyframes fadein{from{opacity:0}to{opacity:1}}
+@keyframes popin{0%{transform:scale(.3) translateY(40px);opacity:0}100%{transform:scale(1);opacity:1}}
+@keyframes rise{0%{transform:translateY(0) scale(1);opacity:1}100%{transform:translateY(-120px) scale(.2);opacity:0}}
+
+/* ---- tablets e telas largas: usar o espaço, letras maiores */
+@media (min-width:700px){
+ main.home{padding:22px 28px 40px}
+ .hero,.streak,.goal,.top3,.grid,.plist{max-width:940px}
+ .bird{width:120px;height:120px}
+ .bubble{font-size:19px;padding:14px 18px;border-radius:20px}
+ .streak{padding:12px 18px 10px}
+ .sk-txt b{font-size:20px}.sk-txt span{font-size:15px}
+ .sk-flame{width:60px;height:74px}.sk-flame .num{font-size:22px}
+ .wd{font-size:13px}.wd .c{width:34px;height:34px}
+ .goal .t{font-size:15px}.goal .pb{height:12px}
+ .top3 button{padding:18px 10px;font-size:18px;border-radius:16px}
+ .grid{grid-template-columns:repeat(3,1fr);gap:16px;margin-top:18px}
+ .deck{padding:20px;border-radius:24px}
+ .deck .g{font-size:58px}.deck h3{font-size:20px;margin-top:12px}.deck small{font-size:15px}
+ .pb{height:8px;margin-top:14px}
+ .badge{font-size:14px;padding:3px 10px;top:16px;right:16px}
+ .plist{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:18px}
+ .part{padding:18px 20px;gap:20px;border-radius:22px}
+ .part .pg span{font-size:clamp(28px,3.4vw,38px)}
+ .part b{font-size:21px}.part small{font-size:15px;margin-top:4px}
+ .dom{padding:12px;font-size:15px;border-radius:14px;margin-top:8px}
+ .stage{width:min(86vw,600px);max-height:min(68vh,calc(100vh - 340px));min-height:380px}
+ .kanji{font-size:min(40vh,380px)}
+ .mean{font-size:clamp(36px,5.2vh,64px)}
+ .row{font-size:clamp(22px,3.2vh,32px)}.row b{font-size:16px}
+ .ex{font-size:clamp(56px,9vh,100px)}.exr{font-size:clamp(24px,3.6vh,36px)}.ext{font-size:clamp(22px,3.2vh,32px)}.sep{margin:clamp(16px,3vh,32px) 0}
+ .btns{width:min(86vw,600px)}
+ .btn{padding:18px 10px;font-size:19px;border-radius:14px}
+ .hint{font-size:15px}
+ header{padding:18px 28px 12px}h1{font-size:24px}.crumb{font-size:14px}
+ .bar{padding:12px 28px}.chip{font-size:16px}
+}
+@media (min-width:1100px){.grid{grid-template-columns:repeat(4,1fr)}}
+
+.refh{width:100%;max-width:520px;margin:22px 0 8px;color:#e4e9ff;font-weight:650;font-size:15px;display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:6px}
+.refh small{font-weight:500;font-size:12.5px;color:#c3ccf5}
+.leg{display:inline-flex;gap:10px;flex-wrap:wrap}.leg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px;border:1px solid #fff6}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(78px,1fr));gap:8px;width:100%;max-width:520px}
+.tile{background:#fff;color:var(--ink);border-radius:14px;padding:8px 4px 7px;text-align:center;border:2px solid transparent;box-shadow:0 4px 10px rgba(0,0,0,.18)}
+.tile .k{font-family:"Hiragino Sans","Noto Sans CJK JP","Noto Sans JP","Yu Gothic","Meiryo",sans-serif;font-weight:700;font-size:30px;line-height:1.1;color:var(--blue)}
+.tile .m{font-size:11.5px;color:#555b6e;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 3px}
+.tile.ok{background:#e3f7ea;border-color:#9ad9b2}.tile.due{background:#fff1dc;border-color:#ffb066}.tile.err{background:#fde4e2;border-color:#ef8a85}
+@media (min-width:700px){.refh,.tiles{max-width:940px}.refh{font-size:18px}.tiles{grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:12px}.tile{padding:12px 6px 10px;border-radius:18px}.tile .k{font-size:44px}.tile .m{font-size:14px}}
+
+/* ---- celular: cabeçalho enxuto, alvos de toque de 44px, áreas seguras */
+header{min-height:68px;padding-top:max(14px,env(safe-area-inset-top))}
+header h1{padding-right:118px}
+#back{position:absolute;right:14px;top:max(12px,env(safe-area-inset-top));margin:0!important}
+.navback{min-height:44px;padding:0 16px;font-size:15px;display:inline-flex;align-items:center}
+.dom{min-height:44px}
+.link{padding:13px 12px;margin-top:4px}
+.foot{gap:2px}
+body{padding-bottom:env(safe-area-inset-bottom)}
+@media (max-height:640px){.stage{max-height:46vh}.btns{margin-top:12px}.hint{margin-top:10px}}
+@media (max-height:640px){.mean{font-size:clamp(22px,7vw,28px);margin:0 0 8px}.row{font-size:15px;margin:2px 0}.sep{margin:8px 0}.ex{font-size:clamp(28px,9vw,38px)}.exr{font-size:16px}.ext{font-size:15px}.face{padding:20px 14px}.kanji{font-size:min(44vw,150px)}}
+@media (max-width:350px){.bar{gap:6px;padding:8px 12px}.chip{padding:4px 7px;font-size:13px;white-space:nowrap}.pos b{font-size:19px}.pos{font-size:14px}.ticks{display:none}}
+</style></head><body>
+<header><div class="crumb" id="crumb"></div><h1 id="h1">Kanji do Dia a Dia</h1><button class="navback" id="back" onclick="goBack()">‹ Voltar</button><button class="navback bkb" id="bkb" onclick="openBackup()">💾 Backup</button></header>
+<div class="bar" id="bar"><div class="pos"><b id="n">0</b> <span>/ <span id="t">0</span> cards</span></div><div class="ticks" id="ticks"></div>
+<span class="chip ok">✓ <span id="ok">0</span></span><span class="chip no">✕ <span id="no">0</span></span><span class="chip fl" id="fl"></span></div>
+<main id="main"></main>
+<script>
+let DATA=[];
+const INT=[1,2,4,8,16,32], SESSION=20;
+const KEY='kanji-srs-v1';
+let S={};try{S=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const day=(o=0)=>{const d=new Date();d.setDate(d.getDate()+o);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const $=id=>document.getElementById(id);
+
+// ---- mascote Tori (original): passarinho com bandana de estudo
+function bird(mood,size){
+  const m=mood||'oi';
+  let eyes='',brows='',extra='',beak='<path d="M53 66 L67 66 L60 77 Z" fill="#ff7a2f"/>',wl='rotate(18 24 72)',wr='rotate(-18 96 72)';
+  const ball=(x)=>`<circle cx="${x}" cy="58" r="8" fill="#fff"/><circle cx="${x+1}" cy="59" r="4.2" fill="#2b1d0e"/><circle cx="${x+2.4}" cy="57" r="1.5" fill="#fff"/>`;
+  if(m==='oi')eyes=ball(46)+ball(74);
+  if(m==='festa'){eyes='<path d="M39 61 Q46 50 53 61" stroke="#2b1d0e" stroke-width="3.6" fill="none" stroke-linecap="round"/><path d="M67 61 Q74 50 81 61" stroke="#2b1d0e" stroke-width="3.6" fill="none" stroke-linecap="round"/>';
+    wl='rotate(-35 24 72)';wr='rotate(35 96 72)';extra='<path d="M14 24l3 7 7 3-7 3-3 7-3-7-7-3 7-3z" fill="#ffd23c"/><path d="M100 14l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" fill="#ffd23c"/>';
+    beak='<path d="M53 65 L67 65 L60 78 Z" fill="#ff7a2f"/><path d="M56 71 Q60 76 64 71 Z" fill="#e0554f"/>'}
+  if(m==='triste'){eyes=ball(46)+ball(74);brows='<path d="M38 49 L54 45" stroke="#2b1d0e" stroke-width="3" stroke-linecap="round"/><path d="M82 49 L66 45" stroke="#2b1d0e" stroke-width="3" stroke-linecap="round"/>';
+    extra='<path d="M42 68 Q38 76 42 79 Q47 76 42 68Z" fill="#5ab4ff"/>';wl='rotate(30 24 72)';wr='rotate(-30 96 72)'}
+  if(m==='bravo'){eyes=ball(46)+ball(74);brows='<path d="M38 46 L54 53" stroke="#2b1d0e" stroke-width="3.4" stroke-linecap="round"/><path d="M82 46 L66 53" stroke="#2b1d0e" stroke-width="3.4" stroke-linecap="round"/>';
+    beak='<path d="M54 68 L66 68 L60 75 Z" fill="#ff7a2f"/>'}
+  if(m==='soneca'){eyes='<path d="M40 60 L53 60" stroke="#2b1d0e" stroke-width="3.4" stroke-linecap="round"/><path d="M67 60 L80 60" stroke="#2b1d0e" stroke-width="3.4" stroke-linecap="round"/>';
+    extra='<text x="88" y="38" font-size="16" font-weight="700" fill="#cfd8ff">z</text><text x="98" y="26" font-size="12" font-weight="700" fill="#cfd8ff">z</text>'}
+  return `<svg class="bird ${m==='festa'?'hop':''}" width="${size}" height="${size}" viewBox="0 0 120 120" role="img" aria-label="Tori, o passarinho">
+  <path d="M50 104 L50 112 M44 112 L56 112 M70 104 L70 112 M64 112 L76 112" stroke="#ff7a2f" stroke-width="3.2" stroke-linecap="round"/>
+  <ellipse cx="60" cy="68" rx="38" ry="34" fill="#ffc93c"/>
+  <ellipse cx="24" cy="72" rx="10" ry="19" fill="#f5a91c" transform="${wl}"/><ellipse cx="96" cy="72" rx="10" ry="19" fill="#f5a91c" transform="${wr}"/>
+  <ellipse cx="60" cy="80" rx="24" ry="19" fill="#fff3cf"/>
+  <path d="M52 36 Q49 22 56 28 Q60 14 64 28 Q71 22 68 36Z" fill="#f5a91c"/>
+  <path d="M27 47 Q60 33 93 47 L93 54 Q60 40 27 54Z" fill="#e0554f"/><circle cx="60" cy="43" r="4" fill="#fff"/>
+  <circle cx="36" cy="71" r="5" fill="#ff9d7a" opacity=".55"/><circle cx="84" cy="71" r="5" fill="#ff9d7a" opacity=".55"/>
+  ${eyes}${brows}${beak}${extra}</svg>`;
+}
+const R=a=>a[Math.floor(Math.random()*a.length)];
+// ---- estatísticas, sequência e humor
+const SKEY='kanji-stats-v1',GOAL=20,STREAK_AT=10;
+let ST={xp:0,streak:0,best:0,last:'',td:'',tn:0,goalDay:'',flags:[]};
+try{Object.assign(ST,JSON.parse(localStorage.getItem(SKEY)||'{}'))}catch(e){}
+const saveST=()=>{try{localStorage.setItem(SKEY,JSON.stringify(ST))}catch(e){}};
+const todayN=()=>ST.td===day()?ST.tn:0;
+const streakNow=()=>(ST.last===day()||ST.last===day(-1))?ST.streak:0;
+const daysAway=()=>ST.last?Math.round((new Date(day())-new Date(ST.last))/864e5):-1;
+function bump(ok){
+  const t=day();if(ST.td!==t){ST.td=t;ST.tn=0}
+  ST.tn++;ST.xp+=ok?10:3;let hit='';ST.hist=ST.hist||{};ST.hist[t]=ST.tn;
+  Object.keys(ST.hist).sort().slice(0,-60).forEach(k=>delete ST.hist[k]);
+  if(ST.tn===STREAK_AT&&ST.last!==t){ST.streak=(ST.last===day(-1))?ST.streak+1:1;ST.last=t;ST.best=Math.max(ST.best,ST.streak);hit='streak'}
+  if(ST.tn===GOAL&&ST.goalDay!==t){ST.goalDay=t;hit='goal'}
+  saveST();return hit;
+}
+const NOME='Hiromi';
+const F={
+ ok:[`Isso, ${NOME}! Eu sabia que você sabia.`,`Acertou! Vou fingir que não fiquei emocionado.`,`Mandou bem, ${NOME}! Até minha bandana apertou de orgulho.`,`Boa! Um passarinho me contou que você é craque. (Fui eu.)`,`Nossa, ${NOME}. Já pode dar aula.`,`Certinho! Anotei no meu caderninho de penas.`,`${NOME}-san, sugoi!`,`Acertou de novo. Começo a achar que você estuda escondido.`,`Esse eu nem precisava ter ensinado. Fiquei até sem função.`,`Perfeito. Mande lembranças ao seu cérebro.`,`Isso aí, ${NOME}! Os outros kanjis ficaram com inveja.`,`Estou orgulhoso. Não conta pro Dicionário.`],
+ no:[`Sem stress, ${NOME}. Esse vai pro baralho de erros, é aconchegante lá.`,`Errar faz parte. Eu erro rota o tempo todo, voo torto mesmo.`,`Anotado. Eu nunca esqueço, esse volta já já.`,`Ops! Mas agora você nunca mais esquece (eu vou garantir).`,`Respira, ${NOME}. O kanji é que é difícil, você tá ótima.`,`Tudo bem! Esse a gente pega no próximo round.`,`Hmm. Esse kanji ia ficar chateado se soubesse. Vou fingir que não vi.`,`Errou, mas com estilo. Pontos de estilo não existem. Mas eu daria.`,`Esse eu vou cobrar de novo. Com carinho. Muito carinho. Em loop.`,`Calma, ${NOME}. Até o 木 já foi confundido com 本.`,`Não foi dessa vez. Mas eu acredito em você. Meio por cima, mas acredito.`],
+ streak:n=>[`Sequência de ${n} dia${n>1?'s':''}, ${NOME}! Não conta pra ninguém, mas estou orgulhoso.`,`${n} dia${n>1?'s':''} seguidos! Meus ovos (se eu tivesse) estariam chocados.`,`🔥 ${n} dia${n>1?'s':''}! Já posso contar pros meus amigos passarinhos?`,`Sequência de ${n}! Você é mais constante que eu no poleiro.`],
+ goal:[`Meta batida, ${NOME}! Hoje você já pode dizer "sou pessoa de kanji".`,`20 cards! Pode parar… ou não. Eu não ligo. (Ligo um pouco.)`,`Meta cumprida! Eu ia fazer um discurso, mas só sei piar.`,`${NOME}, você acabou de ganhar o direito de dizer 'eu estudei hoje' sem mentir.`]
+};
+function greet(){
+  const a=daysAway(),s=streakNow(),n=todayN();
+  const h=new Date().getHours(),e=errs().length;
+  if(a===-1)return['oi',`Oi, ${NOME}! Eu sou o Tori. Eu sei 2.136 kanjis. Você sabe… alguns. Vamos mudar isso?`];
+  if(n>=GOAL)return['festa',R([`Meta do dia batida! Eu ia te dar um cookie, ${NOME}, mas passarinho não tem bolso.`,`Hoje você arrasou, ${NOME}. Volta amanhã, tá? Eu fico aqui esperando. Sozinho.`])];
+  if(n>=STREAK_AT)return['oi',R([`Sequência garantida: ${s} dia${s>1?'s':''}. Quer a meta toda? Faltam só uns cards.`,`Sequência salva por hoje! Eu respirei aliviado.`])];
+  if(h>=20&&n<STREAK_AT&&a<=1)return['bravo',R([`São ${h}h e você ainda não estudou. Eu não estou bravo. Estou só… com as penas eriçadas.`,`${NOME}, a noite está acabando e a sequência também. Dez cards. Dez. Eu conto com você.`,`Última chamada! Ou você estuda agora, ou eu durmo em cima do seu teclado.`])];
+  if(e>=15&&a<=1)return['bravo',R([`Você tem ${e} kanjis no baralho de erros, ${NOME}. Eles estão fazendo uma festa lá. Vai lá encerrar.`,`${e} erros acumulados. Não é uma crítica. É uma contagem. Uma contagem muito, muito dramática.`])];
+  if(a===0||a===1)return[s>=3?'bravo':'oi',R(s>=3?[`${NOME}, sua sequência de ${s} dias está em risco. Não vou dizer nada. (Estou dizendo.)`,`${s} dias de sequência e você vai deixar morrer? Hoje? Sério, ${NOME}?`,`Não quero ser dramático, mas sua sequência de ${s} dias está olhando pro abismo.`,`Eu coloquei um alarme mental pra você. Ele está tocando. Dentro de mim. Há horas.`]:[`Konnichiwa, ${NOME}! Seus kanjis estão esperando. Eu também. Parado. Sem fazer nada.`,`Oi, ${NOME}! São só 10 minutinhos. Eu cronometrei: o chá nem esfria.`,`Ei, ${NOME}. Vamos estudar kanji ou vamos continuar fingindo que o celular só serve pra rede social?`,`Oi! O café está esfriando e os kanjis estão esquentando. Vem.`,`Eu estou de plantão aqui desde cedo. Passarinho não tem folga. Você pode ter só 10 minutinhos.`])];
+  if(a<=3)return['triste',R([`${NOME}, faz ${a} dias que você sumiu. Fiquei aqui treinando origami com as penas. Volta?`,`Faz ${a} dias, ${NOME}. Eu não estou chorando. É que entrou kanji no olho.`,`Uma pessoa disse que ia estudar todo dia. Faz ${a} dias. Eu só espero.`])];
+  return['soneca',R([`${NOME}! ${a} dias sem estudar! Dei queixa no Achados e Perdidos do Japão.`,`${a} dias… eu já tinha cochilado de tanto esperar, ${NOME}. zzz`,`Oi, sumida. Os kanjis perguntaram de você, ${NOME}. Eu disse que você estava ocupada. Estavam tristes.`,`${a} dias. Eu já arrumei outro hobby: contar as penas. Tenho 4.812. Volta, por favor.`,`Se esse app fosse uma planta, ${NOME}, você já teria matado ela. Mas eu ainda estou vivo. Regue com um cardzinho.`,`Procura-se: aluna de kanji, responde por ${NOME}. Visto pela última vez há ${a} dias. Recompensa: um parabéns do Tori.`])];
+}
+let toastT;
+function toast(mood,text,dur,html){
+  let t=$('toast');if(!t){t=document.createElement('div');t.id='toast';t.className='toast';document.body.appendChild(t)}
+  t.innerHTML=bird(mood,40)+'<span>'+text+'</span>'+(html||'');requestAnimationFrame(()=>t.classList.add('on'));
+  clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),dur||(mood==='festa'?3200:2000));
+}
+function feedback(ok,hit){
+  if(hit==='streak'){const n=streakNow();streakPop(n);updFl();return}
+  if(hit==='goal'){toast('festa',R(F.goal));return}
+  if(ok){if(Math.random()<.55)toast('oi',R(F.ok))}else toast('triste',R(F.no));
+}
+function endHero(){const tot=okc+noc,acc=tot?okc/tot:1;return `<div class="endhero">${bird(acc>=.8?'festa':acc>=.5?'oi':'triste',96)}</div>`}
+function report(){if(!cur)return;if(!ST.flags.includes(cur.k)){ST.flags.push(cur.k);saveST()}toast('oi','Anotado! O Junji vai olhar o '+cur.k+'.')}
+
+// ---- chama da sequência (estados: off, risk, on, blue)
+function flame(size,state){
+  const P={off:['#c9cddb','#dfe2ec','#eef0f6'],risk:['#ffb066','#ffd08a','#fff0cf'],on:['#ff7a1a','#ffb02e','#fff2a8'],blue:['#3a7bff','#6fc3ff','#e6f8ff']}[state||'on'];
+  const h=Math.round(size*1.22);
+  return `<svg class="fl-wrap" width="${size}" height="${h}" viewBox="0 0 64 78" aria-hidden="true">
+  <path d="M32 2C34 18 53 25 53 47C53 65 43 76 32 76C21 76 11 65 11 47C11 37 17 31 21 25C22 33 26 36 29 36C26 24 27 12 32 2Z" fill="${P[0]}"/>
+  <path d="M32 33C35 43 44 47 44 59C44 69 38 75 32 75C26 75 20 69 20 59C20 51 30 47 32 33Z" fill="${P[1]}"/>
+  <path d="M32 54C34 59 38 61 38 66C38 71 35 74 32 74C29 74 26 71 26 66C26 62 31 60 32 54Z" fill="${P[2]}"/></svg>`;
+}
+function fstate(){const n=todayN(),s=streakNow();
+  if(n>=STREAK_AT)return s>=30?'blue':'on';
+  return s>0?'risk':'off'}
+const WD=['D','S','T','Q','Q','S','S'];
+function weekHTML(){const H=ST.hist||{};let o='';
+  for(let i=6;i>=0;i--){const d=day(-i),c=H[d]||0,wd=WD[new Date(d+'T12:00:00').getDay()];
+    const cls=c>=STREAK_AT?'full':c>0?'half':'';
+    o+=`<div class="wd ${cls} ${i===0?'today':''}"><div class="c">${c>=STREAK_AT?flame(16,'on'):c>0?'<i></i>':''}</div>${i===0?'hoje':wd}</div>`}
+  return o}
+function streakCard(){
+  const s=streakNow(),n=todayN(),st=fstate(),left=Math.max(STREAK_AT-n,0);
+  const title=st==='off'?'Sem sequência':`${s} dia${s>1?'s':''} seguidos`;
+  const sub=st==='off'?`Estude ${STREAK_AT} cards hoje e acenda a chama.`:n>=STREAK_AT?'Chama garantida por hoje. Volte amanhã!':`Faltam ${left} card${left>1?'s':''} hoje para não apagar.`;
+  return `<div class="streak ${st==='off'?'off':st==='risk'?'risk':'on'} flame-${st==='off'?'off':st==='risk'?'risk':'on'}">
+   <div class="sk-top"><div class="sk-flame">${flame(44,st)}<span class="num">${s}</span></div>
+   <div class="sk-txt"><b>${title}</b><span>${sub}</span></div>
+   <div class="sk-side"><span class="sk-pill">⭐ ${ST.xp}</span><span class="sk-pill">🏆 ${ST.best}</span></div></div>
+   <div class="week">${weekHTML()}</div></div>`;
+}
+function updFl(){const e=$('fl');if(!e)return;const n=todayN(),lit=n>=STREAK_AT;
+  e.className='chip fl'+(lit?' lit':'');e.innerHTML=flame(16,lit?'on':'off')+'<span>'+Math.min(n,STREAK_AT)+'/'+STREAK_AT+'</span>'}
+function streakPop(n){
+  const sp=Array.from({length:10},(_,i)=>`<i class="spark" style="left:${20+Math.random()*60}%;bottom:${30+Math.random()*30}%;animation-delay:${(i*.15).toFixed(2)}s"></i>`).join('');
+  const d=document.createElement('div');d.className='pop';d.id='pop';d.onclick=()=>d.remove();
+  d.innerHTML=`<div class="big flame-on">${flame(170,n>=30?'blue':'on')}<span class="num">${n}</span>${sp}</div><h2>${n} dia${n>1?'s':''} de sequência!</h2><p>${n===1?'A chama acendeu. Agora é não deixar apagar.':R(['O Tori está tentando não chorar.','Você é oficialmente constante. Que perigo.','Mais um dia na conta. A chama agradece.'])}</p><button class="btn">Continuar</button>`;
+  document.body.appendChild(d);setTimeout(()=>{if(d.isConnected)d.remove()},4500)}
+
+// ---- recursos do app (APK via Capacitor); no navegador comum nada disso roda
+const CAP=()=>window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform()?window.Capacitor.Plugins:null;
+async function saveFileNative(name,text){
+  const P=CAP();if(!P||!P.Filesystem||!P.Share)return false;
+  try{const w=await P.Filesystem.writeFile({path:name,data:text,directory:'CACHE',encoding:'utf8'});
+    await P.Share.share({title:'Backup Kanji',url:w.uri,dialogTitle:'Guardar backup'});return true}catch(e){return false}
+}
+const NOTIF=[
+ n=>`${n}, o Tori está olhando pro relógio. E pra você. Principalmente pra você.`,
+ n=>`${n}, 10 cards. Só 10. Eu espero aqui. Com cara de paisagem.`,
+ n=>`Seus kanjis estão com saudade, ${n}. Eles não vão admitir, mas estão.`,
+ n=>`Se a sequência apagar, eu choro. Em japonês. Você não vai entender.`,
+ n=>`${n}! O chá está esfriando e o kanji, esquentando.`,
+ n=>`Lembrete do Tori: estudar hoje custa 10 minutos. Faltar custa minha dignidade.`,
+ n=>`Ei, ${n}. Eu não estou bravo. Só estou… intensamente decepcionado de antemão.`
+];
+async function scheduleNotifs(){
+  const P=CAP();if(!P||!P.LocalNotifications)return;
+  try{const L=P.LocalNotifications;
+    let p=await L.checkPermissions();if(p.display!=='granted')p=await L.requestPermissions();if(p.display!=='granted')return;
+    const pend=await L.getPending();if(pend.notifications.length)await L.cancel(pend);
+    const items=[];const now=new Date();
+    for(let i=0;i<14;i++){const d=new Date(now.getFullYear(),now.getMonth(),now.getDate()+i,19,30,0);
+      if(d<=now)continue;
+      if(i===0&&todayN()>=STREAK_AT)continue;
+      items.push({id:100+i,title:'Tori',body:R(NOTIF)(NOME),schedule:{at:d,allowWhileIdle:true}})}
+    if(items.length)await L.schedule({notifications:items});
+  }catch(e){}
+}
+// ---- backup
+function modal(html){closeModal();const m=document.createElement('div');m.className='modal';m.id='modal';m.onclick=e=>{if(e.target===m)closeModal()};m.innerHTML='<div class="mbox">'+html+'</div>';document.body.appendChild(m)}
+function closeModal(){const m=$('modal');if(m)m.remove()}
+const exportText=()=>JSON.stringify({v:1,t:Date.now(),S,ST});
+function openBackup(){
+  const fl=ST.flags.length?`<p><b>Cards reportados:</b> <span class="jp">${ST.flags.join(' ')}</span></p>`:'';
+  modal(`<h3>Backup do progresso</h3><p>Salve o arquivo e guarde onde quiser (Drive, WhatsApp, e-mail para você mesma). Para voltar, use <b>Restaurar</b> e escolha esse arquivo.</p>
+  <textarea id="bk" readonly rows="3" onclick="this.select()">${exportText().replace(/</g,'&lt;')}</textarea>
+  <div class="mrow"><button class="btn show" onclick="dlBk()">Salvar arquivo .json</button><button class="btn" onclick="copyBk()">Copiar texto</button></div>
+  <p id="bkmsg"></p>${fl}<button class="link" onclick="closeModal()">Fechar</button>`);
+}
+function copyBk(){const t=$('bk');t.select();let ok=false;
+  try{navigator.clipboard.writeText(t.value).then(()=>{$('bkmsg').textContent='Copiado!'}).catch(()=>{try{ok=document.execCommand('copy')}catch(e){}$('bkmsg').textContent=ok?'Copiado!':'Toque no texto e copie manualmente.'});return}catch(e){}
+  try{ok=document.execCommand('copy')}catch(e){}$('bkmsg').textContent=ok?'Copiado!':'Toque no texto e copie manualmente.'}
+async function dlBk(){
+  const name='kanji-backup-'+day()+'.json',txt=exportText(),msg=$('bkmsg');
+  if(await saveFileNative(name,txt)){msg.textContent='Pronto! Escolha onde guardar o arquivo.';return}
+  try{if(window.claude&&window.claude.use){const d=await window.claude.use('downloads');
+    if(d){await d.save({filename:name,data:txt});msg.textContent='Arquivo salvo: '+name;return}}}catch(e){}
+  try{const bl=new Blob([txt],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(bl);a.download=name;document.body.appendChild(a);a.click();a.remove();
+    msg.textContent='Se o arquivo não baixou, use Copiar texto.'}catch(e){msg.textContent='Não deu para baixar aqui. Use Copiar texto.'}
+}
+function openRestore(){
+  modal(`<h3>Restaurar backup</h3><p>Escolha o arquivo .json do backup (ou cole o texto). Isso substitui o progresso atual.</p>
+  <input type="file" accept=".json,application/json,text/plain" onchange="rsFile(this)" style="margin:6px 0 10px;width:100%">
+  <textarea id="rs" rows="3" placeholder="…ou cole o texto aqui"></textarea>
+  <div class="mrow"><button class="btn show" onclick="doRestore()">Restaurar</button></div><p id="rsmsg"></p><button class="link" onclick="closeModal()">Fechar</button>`);
+}
+function rsFile(i){const f=i.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{$('rs').value=r.result};r.readAsText(f)}
+function doRestore(){try{const o=JSON.parse($('rs').value.trim());if(o.v!==1||typeof o.S!=='object')throw 0;
+  S=o.S;ST=Object.assign({xp:0,streak:0,best:0,last:'',td:'',tn:0,goalDay:'',flags:[]},o.ST||{});save();saveST();closeModal();toast('festa','Progresso restaurado!');home()}
+  catch(e){$('rsmsg').textContent='Esse texto não parece um backup válido.'}}
+function domino(p,b){
+  if(!b.dataset.s){b.dataset.s=1;const t=b.textContent;b.textContent='Toque de novo para confirmar';setTimeout(()=>{if(b.isConnected){delete b.dataset.s;b.textContent=t}},3000);return}
+  DATA.filter(c=>c.th===DECK&&c.part===p&&!S[c.k]).forEach(c=>{S[c.k]={box:3,due:day(INT[3]),err:0,dom:1}});save();
+  renderTheme($('main'));toast('festa','Parte marcada como dominada.',7000,`<button class="tundo" onclick="undoDomino(${p})">Desfazer</button>`);
+}
+function undoDomino(p){
+  DATA.filter(c=>c.th===DECK&&c.part===p&&S[c.k]&&S[c.k].dom).forEach(c=>delete S[c.k]);save();
+  const t=$('toast');if(t)t.classList.remove('on');renderTheme($('main'));toast('oi','Desfeito. Os kanjis voltaram como novos.',2600);
+}
+
+const TH={numeros:['Números','数'],tempo:['Tempo','時'],pessoas:['Pessoas','人'],governo:['Governo e sociedade','政'],trabalho:['Trabalho e dinheiro','金'],lugares:['Lugares e direções','場'],corpo:['Corpo','体'],saude:['Saúde','医'],educacao:['Educação','学'],natureza:['Natureza','森'],comida:['Comida','食'],casa:['Casa e objetos','家'],animais:['Animais','犬'],comunicacao:['Comunicação','話'],acoes:['Ações','動'],ideias:['Ideias e qualidades','意']};
+const PSIZE=25;
+function prep(){const n={};DATA.forEach(c=>{n[c.th]=(n[c.th]||0);c.part=Math.floor(n[c.th]++/PSIZE)})}
+let PART=null;
+let MODE='home',DECK=null;
+const inDeck=c=>!DECK||(c.th===DECK&&(PART===null||c.part===PART));
+function home(){MODE='home';DECK=null;PART=null;start()}
+function openTheme(t){MODE='theme';DECK=t;PART=null;render()}
+function openDeck(t,p){DECK=t;PART=p===undefined?null:p;MODE='dia';start()}
+function goBack(){if((MODE==='dia'||MODE==='all')&&DECK)openTheme(DECK);else home()}
+let queue,total,done,okc,noc,missed,flipped,cur;
+const errs=()=>DATA.filter(c=>S[c.k]&&S[c.k].err>0).sort((a,b)=>S[b.k].err-S[a.k].err);
+function setMode(m){MODE=m;if(m==='err')DECK=null;start()}
+function start(){
+  const today=day();
+  if(MODE==='home'||MODE==='theme'){render();return}
+  if(MODE==='all'){queue=DATA.filter(inDeck);total=queue.length;done=0;okc=0;noc=0;missed=new Set();render();return}
+  if(MODE==='err'){queue=errs();total=queue.length;done=0;okc=0;noc=0;missed=new Set();render();return}
+  const due=DATA.filter(c=>inDeck(c)&&S[c.k]&&S[c.k].due<=today);
+  const fresh=DATA.filter(c=>inDeck(c)&&!S[c.k]);
+  queue=due.concat(fresh).slice(0,SESSION);
+  total=queue.length;done=0;okc=0;noc=0;missed=new Set();render();
+}
+function ticks(){$('ticks').innerHTML=Array.from({length:total},(_,i)=>`<i class="${i<done?'d':i==done?'c':''}"></i>`).join('')}
+function counters(){const h=MODE==='home'||MODE==='theme';document.querySelector('.bar').style.display=h?'none':'';$('back').style.display=h?'none':'';
+  const dn=DECK?TH[DECK][0]+(PART!==null?' · Parte '+(PART+1):''):'';
+  const nm=MODE==='err'?'Baralho de erros':MODE==='all'&&!DECK?'Tudo':DECK?dn:'Misto do dia';
+  $('back').style.display=MODE==='home'?'none':'';$('bar').style.display=h?'none':'';
+  $('h1').textContent=MODE==='home'?'Kanji do Dia a Dia':MODE==='theme'?TH[DECK][0]:nm;$('crumb').textContent=MODE==='home'?'Kanji › Jōyō › 2.136 kanjis':'Kanji › Jōyō › '+(MODE==='all'&&DECK?dn+' › revisão completa':MODE==='theme'?dn:nm);$('n').textContent=Math.min(done+1,total);$('t').textContent=total;$('ok').textContent=okc;$('no').textContent=noc;ticks()}
+function render(){
+  const m=$('main');counters();updFl();$('bkb').style.display=(MODE==='home')?'':'none';flipped=false;m.classList.toggle('home',MODE==='home'||MODE==='theme');
+  if(MODE==='home')return renderHome(m);
+  if(MODE==='theme')return renderTheme(m);
+  if(!queue.length&&MODE==='all'){
+    m.innerHTML=`<div class="end">${endHero()}<h2>Revisão completa!</h2><p>${okc} acertos · ${noc} erros</p>${endBtns()}</div>`;return}
+  if(!queue.length&&MODE==='err'){
+    const left=errs().length;
+    m.innerHTML=`<div class="end">${endHero()}<h2>${total?'Baralho concluído!':'Nenhum erro ainda'}</h2><p>${total?okc+' acertos · '+noc+' erros':'Tudo que você marcar como Revisar vai parar aqui.'}</p>${left?`<p>Ainda restam ${left} no baralho.</p><button class="btn show" onclick="start()">Refazer baralho de erros</button>`:''}${left?'':endBtns()}<button class="btn no" style="background:#fff" onclick="home()">Voltar aos baralhos</button></div>`;return}
+  if(!queue.length){
+    const left=DATA.filter(c=>inDeck(c)&&!S[c.k]).length;
+    const nextDue=DATA.filter(c=>inDeck(c)&&S[c.k]).map(c=>S[c.k].due).sort()[0];
+    m.innerHTML=`<div class="end">${endHero()}<h2>Sessão concluída!</h2>
+    <p>${okc} acertos · ${noc} para revisar</p>
+    <p>${left?`Ainda restam ${left} kanjis novos.`:'Você passou por todo o baralho!'}${nextDue?` Próxima revisão: ${nextDue===day(1)?'amanhã':nextDue}.`:''}</p>
+    ${left?'<button class="btn show" onclick="start()">Estudar mais 20</button>':'<button class="btn show" onclick="start()">Revisar agora</button>'}
+    ${endBtns()}
+    <button class="link" onclick="goBack()">‹ Voltar aos baralhos</button></div>`;return}
+  cur=queue[0];const i=DATA.indexOf(cur)+1;
+  const rd=(a)=>a.length?a.join('、'):'—';
+  m.innerHTML=`<div class="stage"><div class="drag" id="drag"><div class="flip" id="flip">
+   <div class="face"><span class="idx">${i}</span><div class="lab">KANJI</div><div class="kanji">${cur.k}</div><span class="idx2">${i}</span></div>
+   <div class="face back"><span class="idx">${i}</span>
+     <div class="mean">${cur.pt}</div>
+     <div class="row jp"><b>ON</b>${rd(cur.on)}</div><div class="row jp"><b>KUN</b>${rd(cur.kun)}</div>
+     <div class="sep"></div>
+     <div class="ex jp">${cur.ex[0]}</div><div class="exr jp">${cur.ex[1]}</div><div class="ext">${cur.ex[2]}</div>
+     <span class="idx2">${i}</span></div></div><div class="tint" id="tint"></div></div></div>
+   <div id="ctl"></div>`;
+  controls();bindDrag();
+}
+function renderHome(m){
+  const today=day();const g=greet();const n=Math.min(todayN(),GOAL);
+  const cards=Object.keys(TH).filter(t=>DATA.some(c=>c.th===t)).map(t=>{const L=DATA.filter(c=>c.th===t);const seen=L.filter(c=>S[c.k]).length;
+    const due=L.filter(c=>S[c.k]&&S[c.k].due<=today).length;
+    return `<button class="deck" onclick="openTheme('${t}')">${due?`<span class="badge">${due}</span>`:''}<div class="g">${TH[t][1]}</div><h3>${TH[t][0]}</h3><small>${seen} de ${L.length} vistos</small><div class="pb"><i style="width:${seen/L.length*100}%"></i></div></button>`}).join('');
+  m.innerHTML=`<div class="hero">${bird(g[0],96)}<div class="bubble">${g[1]}</div></div>
+  ${streakCard()}
+  <div class="goal"><div class="t"><span>Meta de hoje</span><span>${n}/${GOAL} cards</span></div><div class="pb"><i style="width:${n/GOAL*100}%"></i></div></div>
+  <div class="top3"><button class="pri" onclick="openDeck(null)">Misto do dia</button><button onclick="setMode('err')">Erros (${errs().length})</button><button onclick="setMode('all')">Tudo</button></div>
+  <div class="grid">${cards}</div>
+  <div class="foot"><button class="link" onclick="openBackup()">Backup</button><button class="link" onclick="openRestore()">Restaurar</button><button class="link" onclick="resetAll(this)">Zerar progresso</button></div>`;
+}
+function renderTheme(m){
+  const today=day();const L=DATA.filter(c=>c.th===DECK);const np=Math.ceil(L.length/PSIZE);
+  const parts=Array.from({length:np},(_,p)=>{const P=L.filter(c=>c.part===p);const seen=P.filter(c=>S[c.k]).length;
+    const due=P.filter(c=>S[c.k]&&S[c.k].due<=today).length;const dom=P.filter(c=>S[c.k]&&S[c.k].dom).length;
+    const full=dom===P.length;
+    const act=dom>0?`<button class="dom undo" onclick="undoDomino(${p})">↩ Desfazer "já domino" (${dom} kanji${dom>1?'s':''})</button>`:(seen<P.length?`<button class="dom" onclick="domino(${p},this)">Já domino essa parte</button>`:'');
+    return `<div class="partwrap"><button class="part${full?' done':''}" onclick="openDeck('${DECK}',${p})"><div class="pg">${P.slice(0,12).map(c=>`<span>${c.k}</span>`).join('')}</div><div class="pt"><b>Parte ${p+1}</b>${full?'<span class="tag">dominada</span>':''}${due?`<span class="badge" style="position:static;margin-left:8px">${due}</span>`:''}<small>${seen} de ${P.length} vistos</small><div class="pb"><i style="width:${seen/P.length*100}%"></i></div></div></button>${act}</div>`}).join('');
+  const today2=day();
+  const tiles=L.map(c=>{const st=S[c.k];const cls=!st?'':st.err>0?'err':st.due<=today2?'due':st.box>=2?'ok':'';return `<div class="tile ${cls}"><div class="k">${c.k}</div><div class="m">${c.pt.split(/[;,]/)[0]}</div></div>`}).join('');
+  m.innerHTML=`<div class="top3"><button class="pri" onclick="openDeck('${DECK}')">Misto do tema (${L.length})</button></div><div class="plist">${parts}</div>
+  <div class="refh"><span>Todos os kanjis deste tema</span><span class="leg"><small><i style="background:#fff"></i>novo</small><small><i style="background:#ffd9ab"></i>revisar hoje</small><small><i style="background:#fbc9c5"></i>errou</small><small><i style="background:#bfe9cf"></i>aprendendo bem</small></span></div><div class="tiles">${tiles}</div>`;
+}
+function endBtns(){const e=errs().length;
+  return (e&&MODE!=='err'?`<button class="btn no" style="background:#fff" onclick="setMode('err')">↺ Revisar os que errei (${e})</button>`:'')+(MODE!=='all'?`<button class="btn" style="border-color:#4a67ff;color:#3a57d6" onclick="setMode('all')">Revisar tudo de novo</button>`:`<button class="btn show" onclick="start()">Revisar tudo de novo</button>`)}
+function resetAll(b){if(!b.dataset.s){b.dataset.s=1;b.textContent='Toque de novo para apagar tudo';return}S={};save();ST={xp:0,streak:0,best:0,last:'',td:'',tn:0,goalDay:'',flags:[]};saveST();home()}
+function controls(){
+  $('ctl').innerHTML=flipped?`<div class="btns"><button class="btn no" onclick="answer(false)">↺ Revisar</button><button class="btn ok" onclick="answer(true)">✓ Já sei</button></div><div class="hint" style="text-align:center">Arraste o card para o lado ou use os botões</div><div style="text-align:center"><button class="link" onclick="report()">⚑ Reportar erro neste card</button></div>`
+   :`<div class="btns"><button class="btn show" onclick="flip()">Ver resposta</button></div><div class="hint" style="text-align:center">Toque na carta para virar</div>`;
+}
+function flip(){flipped=!flipped;$('flip').classList.toggle('on',flipped);controls()}
+function answer(ok){
+  if(!flipped)return;const d=$('drag');d.classList.add('go');
+  d.style.transform=`translateX(${ok?'':'-'}120vw) rotate(${ok?18:-18}deg)`;d.style.opacity=0;
+  setTimeout(()=>commit(ok),260);
+}
+function commit(ok){
+  const c=queue.shift();const st=S[c.k]||{box:0};delete st.dom;
+  const _h=bump(ok);feedback(ok,_h);if(_h==='streak')scheduleNotifs();
+  if(MODE==='all'){if(ok){okc++;done++}else{noc++;queue.push(c)}render();return}
+  if(MODE==='err'){
+    if(ok){okc++;done++;st.err=Math.max((st.err||0)-1,0)}else{noc++;st.err=(st.err||0)+1;queue.push(c)}
+    S[c.k]=st;save();render();return}
+  if(ok){okc++;done++;
+    if(!missed.has(c.k))st.box=Math.min((st.box||0)+1,INT.length-1);else st.box=0;
+    st.due=day(INT[st.box]);
+  }else{noc++;missed.add(c.k);st.err=(st.err||0)+1;st.box=0;st.due=day(1);queue.push(c);}
+  S[c.k]=st;save();
+  if(!ok){done=Math.min(done,total-queue.length)}
+  render();
+}
+function bindDrag(){
+  const d=$('drag'),t=$('tint');let sx=0,dx=0,down=false,moved=false;
+  d.addEventListener('pointerdown',e=>{down=true;moved=false;sx=e.clientX;dx=0;d.classList.remove('go');d.setPointerCapture(e.pointerId)});
+  d.addEventListener('pointermove',e=>{if(!down)return;dx=e.clientX-sx;if(Math.abs(dx)>6)moved=true;
+    if(flipped&&moved){d.style.transform=`translateX(${dx}px) rotate(${dx/18}deg)`;
+      t.style.opacity=Math.min(Math.abs(dx)/180,.55);t.style.background=dx>0?'#2ecc71':'#ff5a52'}});
+  const up=()=>{if(!down)return;down=false;
+    if(!moved){flip();return}
+    if(flipped&&Math.abs(dx)>90){answer(dx>0)}else{d.classList.add('go');d.style.transform='';t.style.opacity=0}};
+  d.addEventListener('pointerup',up);d.addEventListener('pointercancel',up);
+}
+addEventListener('keydown',e=>{if(!cur||!queue.length)return;
+  if(e.key===' '||e.key==='Enter'){e.preventDefault();flip()}
+  else if(flipped&&e.key==='ArrowRight')answer(true);else if(flipped&&e.key==='ArrowLeft')answer(false)});
+fetch('kanji.json').then(x=>x.json()).then(d=>{DATA=d;prep();start();scheduleNotifs()}).catch(e=>{$('main').textContent='Não consegui carregar os kanjis.'});
+</script></body></html>
